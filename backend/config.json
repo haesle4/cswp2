@@ -1,0 +1,16 @@
+{
+  "data_dir": "data",
+  "selector": "random",
+  "generator": "llm",
+  "llm": {
+    "provider": "ollama",
+    "base_url": "http://localhost:11434",
+    "model": "qwen2.5",
+    "temperature": 0.8,
+    "timeout_s": 60
+  },
+  "generation": {
+    "script": "Simplified",
+    "max_retries": 3
+  }
+}

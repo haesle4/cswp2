@@ -1,0 +1,75 @@
+# XcodeGen spec. Regenerate the Xcode project after adding/removing files:
+#   cd ios && xcodegen generate
+name: HanziPractice
+options:
+  bundleIdPrefix: com.keanehaesle
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: 39GDW5HDU4
+    CODE_SIGN_STYLE: Automatic
+targets:
+  HanziPractice:
+    type: application
+    platform: iOS
+    sources:
+      - HanziPractice
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.keanehaesle.HanziPractice
+        TARGETED_DEVICE_FAMILY: "2"          # iPad only
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_KEY_CFBundleDisplayName: Hanzi Practice
+        ENABLE_PREVIEWS: YES
+    info:
+      path: HanziPractice/Info.plist
+      properties:
+        CFBundleDisplayName: Hanzi Practice
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # Plain http to the backend on the Mac over the local network.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSLocalNetworkUsageDescription: Hanzi Practice connects to your practice server on the local network to get sentences.
+  HanziPracticeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [HanziPracticeTests]
+    dependencies:
+      - target: HanziPractice
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "2"
+        GENERATE_INFOPLIST_FILE: YES
+  HanziPracticeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [HanziPracticeUITests]
+    dependencies:
+      - target: HanziPractice
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "2"
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  HanziPractice:
+    build:
+      targets:
+        HanziPractice: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - HanziPracticeTests
+        - HanziPracticeUITests

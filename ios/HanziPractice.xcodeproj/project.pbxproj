@@ -1,0 +1,651 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		16680E6C26884F96DCB84EA7 /* MockPracticeAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72BD0580D15381BA0546AD9C /* MockPracticeAPI.swift */; };
+		1850AC3D2A6D0EFC82407199 /* DrawingTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FC7328F0EEF7B186ADC775E /* DrawingTool.swift */; };
+		1931F1BE9503A9AFD36F9550 /* PracticeFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FD7105AB29B893C40C00398 /* PracticeFlowUITests.swift */; };
+		1A30CCE2167123C4F3A47302 /* CanvasController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90D859840DE3AD689A5CC811 /* CanvasController.swift */; };
+		2878E7022E44ED51FE708768 /* WordListEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = E567F77ACD091C3CC314265D /* WordListEditor.swift */; };
+		3963EDDA01BE4C1098EC6325 /* PracticeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60628899DAB351DBC3CC9725 /* PracticeScreen.swift */; };
+		3E8CE963DD844D580BCAFEC1 /* HanziPracticeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 229C69BEE060F755B783BD12 /* HanziPracticeTests.swift */; };
+		43E37DE7CB0C818EFAE0C763 /* SubmissionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CD73E5341FBBA11E8C826BE /* SubmissionHandler.swift */; };
+		4BBD9DF2B9F2C5A78C23092D /* PracticeItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CFD4CD92CB83A4AC8CA4D1B /* PracticeItem.swift */; };
+		4CFDA541CAE2A41FDBF3738D /* AppContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21D72350C3668BA5FE5ED70F /* AppContainer.swift */; };
+		61EC67C6D927C44FA6FCCA37 /* BottomActionBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = C604B1E37D998217C94CE18F /* BottomActionBar.swift */; };
+		6432434557ADE106E1C8C796 /* HTTPPracticeAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94346294D2B0F82B77B00ACA /* HTTPPracticeAPI.swift */; };
+		775EC81DDD15D13D0DCC3210 /* JSONValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DCDF7831285A401126ED86E /* JSONValue.swift */; };
+		A079A1EB071A986A719B4B19 /* SessionSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F1DB5F9B4DD43DBE5266E6D /* SessionSettingsView.swift */; };
+		A719DE3D6BC3351C00B24951 /* PracticeSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B208F23921912E5BCBDCCF5 /* PracticeSession.swift */; };
+		C316300F372E26CAED2A8079 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE412A79749CBEBBAF48E5AB /* AppConfig.swift */; };
+		C52AD8B03F0ED38B0DD8D37D /* CanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A7B6E2FE028B1B7F616165F /* CanvasView.swift */; };
+		C7FEA5AD2F1D990710C87B00 /* PromptCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1D0F7C947EB2FDC68018611 /* PromptCard.swift */; };
+		DCDAA438BA55E0A6090EB7D7 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09D515D6D84BFC81444FE56D /* APIClient.swift */; };
+		E81773E19836B7A74B0F780C /* TopToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8B77D411E1AD16D2D942717 /* TopToolbar.swift */; };
+		E9698EFC10B6370CBC4E224E /* HanziPracticeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CA40D6360E4E435A569D5EE /* HanziPracticeApp.swift */; };
+		F0EC36F390237F9CE1D68642 /* PracticeAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA6218E2B080D9D588233014 /* PracticeAPI.swift */; };
+		F54F32FAF4419BC74EAC6C3A /* WordList.swift in Sources */ = {isa = PBXBuildFile; fileRef = F69D62EE5A697F186DDAB954 /* WordList.swift */; };
+		F953DF2FD0478352B833B396 /* LiveBackendUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81828ACF5267567C2D0EBB22 /* LiveBackendUITests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		AB12A3F810A037B33BE79226 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E809326E7E3CF6D0CF0323FA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 01515BD669AF919E08D88730;
+			remoteInfo = HanziPractice;
+		};
+		F49CC2CD57C9A09C2CF4CCBC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E809326E7E3CF6D0CF0323FA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 01515BD669AF919E08D88730;
+			remoteInfo = HanziPractice;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		09D515D6D84BFC81444FE56D /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
+		0CD73E5341FBBA11E8C826BE /* SubmissionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubmissionHandler.swift; sourceTree = "<group>"; };
+		0DCDF7831285A401126ED86E /* JSONValue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONValue.swift; sourceTree = "<group>"; };
+		1FD7105AB29B893C40C00398 /* PracticeFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeFlowUITests.swift; sourceTree = "<group>"; };
+		21D72350C3668BA5FE5ED70F /* AppContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppContainer.swift; sourceTree = "<group>"; };
+		229C69BEE060F755B783BD12 /* HanziPracticeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HanziPracticeTests.swift; sourceTree = "<group>"; };
+		2FC7328F0EEF7B186ADC775E /* DrawingTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingTool.swift; sourceTree = "<group>"; };
+		320475E08F28A209AC81CCA6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		366FF7F797C77824AD5C7406 /* HanziPracticeTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HanziPracticeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3A7B6E2FE028B1B7F616165F /* CanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasView.swift; sourceTree = "<group>"; };
+		3F1DB5F9B4DD43DBE5266E6D /* SessionSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionSettingsView.swift; sourceTree = "<group>"; };
+		60628899DAB351DBC3CC9725 /* PracticeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeScreen.swift; sourceTree = "<group>"; };
+		72BD0580D15381BA0546AD9C /* MockPracticeAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockPracticeAPI.swift; sourceTree = "<group>"; };
+		7B208F23921912E5BCBDCCF5 /* PracticeSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeSession.swift; sourceTree = "<group>"; };
+		7CA40D6360E4E435A569D5EE /* HanziPracticeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HanziPracticeApp.swift; sourceTree = "<group>"; };
+		81828ACF5267567C2D0EBB22 /* LiveBackendUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveBackendUITests.swift; sourceTree = "<group>"; };
+		90D859840DE3AD689A5CC811 /* CanvasController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasController.swift; sourceTree = "<group>"; };
+		9301257F4CFD3ED90F82591E /* HanziPractice.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HanziPractice.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		94346294D2B0F82B77B00ACA /* HTTPPracticeAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPPracticeAPI.swift; sourceTree = "<group>"; };
+		9CFD4CD92CB83A4AC8CA4D1B /* PracticeItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeItem.swift; sourceTree = "<group>"; };
+		AA6218E2B080D9D588233014 /* PracticeAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeAPI.swift; sourceTree = "<group>"; };
+		BC39B722F45ABE16F4DA0D5D /* HanziPracticeUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HanziPracticeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C1D0F7C947EB2FDC68018611 /* PromptCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptCard.swift; sourceTree = "<group>"; };
+		C604B1E37D998217C94CE18F /* BottomActionBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BottomActionBar.swift; sourceTree = "<group>"; };
+		CE412A79749CBEBBAF48E5AB /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
+		E567F77ACD091C3CC314265D /* WordListEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordListEditor.swift; sourceTree = "<group>"; };
+		F69D62EE5A697F186DDAB954 /* WordList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordList.swift; sourceTree = "<group>"; };
+		F8B77D411E1AD16D2D942717 /* TopToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopToolbar.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		1485FB4B5968F2E2339B8425 /* HanziPracticeTests */ = {
+			isa = PBXGroup;
+			children = (
+				229C69BEE060F755B783BD12 /* HanziPracticeTests.swift */,
+			);
+			path = HanziPracticeTests;
+			sourceTree = "<group>";
+		};
+		2348328B4C3A57E8C97A42F8 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				21D72350C3668BA5FE5ED70F /* AppContainer.swift */,
+				7CA40D6360E4E435A569D5EE /* HanziPracticeApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		4F702BD7CCB9464FA99EA855 /* HanziPracticeUITests */ = {
+			isa = PBXGroup;
+			children = (
+				81828ACF5267567C2D0EBB22 /* LiveBackendUITests.swift */,
+				1FD7105AB29B893C40C00398 /* PracticeFlowUITests.swift */,
+			);
+			path = HanziPracticeUITests;
+			sourceTree = "<group>";
+		};
+		6F621F1ED6BAB6EB0828E689 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				0DCDF7831285A401126ED86E /* JSONValue.swift */,
+				9CFD4CD92CB83A4AC8CA4D1B /* PracticeItem.swift */,
+				F69D62EE5A697F186DDAB954 /* WordList.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		7537DE617603FE021B56EEB7 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				CE412A79749CBEBBAF48E5AB /* AppConfig.swift */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		79ACEDAD0F3A479D23109D6D /* Canvas */ = {
+			isa = PBXGroup;
+			children = (
+				90D859840DE3AD689A5CC811 /* CanvasController.swift */,
+				3A7B6E2FE028B1B7F616165F /* CanvasView.swift */,
+				2FC7328F0EEF7B186ADC775E /* DrawingTool.swift */,
+			);
+			path = Canvas;
+			sourceTree = "<group>";
+		};
+		8BF5206EC7B7E2CC07D74C4D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				9301257F4CFD3ED90F82591E /* HanziPractice.app */,
+				366FF7F797C77824AD5C7406 /* HanziPracticeTests.xctest */,
+				BC39B722F45ABE16F4DA0D5D /* HanziPracticeUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		959F91ACC5530E2FFB3D3EA1 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				C604B1E37D998217C94CE18F /* BottomActionBar.swift */,
+				60628899DAB351DBC3CC9725 /* PracticeScreen.swift */,
+				C1D0F7C947EB2FDC68018611 /* PromptCard.swift */,
+				3F1DB5F9B4DD43DBE5266E6D /* SessionSettingsView.swift */,
+				F8B77D411E1AD16D2D942717 /* TopToolbar.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		95B6FC0285532FB34E21B898 /* Networking */ = {
+			isa = PBXGroup;
+			children = (
+				09D515D6D84BFC81444FE56D /* APIClient.swift */,
+			);
+			path = Networking;
+			sourceTree = "<group>";
+		};
+		AFC5295CCCC1680B06CC303E /* HanziPractice */ = {
+			isa = PBXGroup;
+			children = (
+				320475E08F28A209AC81CCA6 /* Info.plist */,
+				2348328B4C3A57E8C97A42F8 /* App */,
+				79ACEDAD0F3A479D23109D6D /* Canvas */,
+				7537DE617603FE021B56EEB7 /* Config */,
+				6F621F1ED6BAB6EB0828E689 /* Models */,
+				95B6FC0285532FB34E21B898 /* Networking */,
+				B5EFFE147C48E91737802F5A /* Services */,
+				E40569F35D77FC4876AF71A7 /* Session */,
+				959F91ACC5530E2FFB3D3EA1 /* UI */,
+			);
+			path = HanziPractice;
+			sourceTree = "<group>";
+		};
+		B5EFFE147C48E91737802F5A /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				94346294D2B0F82B77B00ACA /* HTTPPracticeAPI.swift */,
+				72BD0580D15381BA0546AD9C /* MockPracticeAPI.swift */,
+				AA6218E2B080D9D588233014 /* PracticeAPI.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		E3DF2432376D9F3CD2AD9F02 = {
+			isa = PBXGroup;
+			children = (
+				AFC5295CCCC1680B06CC303E /* HanziPractice */,
+				1485FB4B5968F2E2339B8425 /* HanziPracticeTests */,
+				4F702BD7CCB9464FA99EA855 /* HanziPracticeUITests */,
+				8BF5206EC7B7E2CC07D74C4D /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		E40569F35D77FC4876AF71A7 /* Session */ = {
+			isa = PBXGroup;
+			children = (
+				7B208F23921912E5BCBDCCF5 /* PracticeSession.swift */,
+				0CD73E5341FBBA11E8C826BE /* SubmissionHandler.swift */,
+				E567F77ACD091C3CC314265D /* WordListEditor.swift */,
+			);
+			path = Session;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		01515BD669AF919E08D88730 /* HanziPractice */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3B5F3FFCCA2EC289D3EE0EEF /* Build configuration list for PBXNativeTarget "HanziPractice" */;
+			buildPhases = (
+				D908CAA5DB770A390B14FB90 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HanziPractice;
+			packageProductDependencies = (
+			);
+			productName = HanziPractice;
+			productReference = 9301257F4CFD3ED90F82591E /* HanziPractice.app */;
+			productType = "com.apple.product-type.application";
+		};
+		7BA06D6D9F9A22D8220D133F /* HanziPracticeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7D165E9954CCA624D08BB28B /* Build configuration list for PBXNativeTarget "HanziPracticeTests" */;
+			buildPhases = (
+				4C3F2F3BDC8775D3A0316034 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				DFD26FEB5B67B0791C2AACDE /* PBXTargetDependency */,
+			);
+			name = HanziPracticeTests;
+			packageProductDependencies = (
+			);
+			productName = HanziPracticeTests;
+			productReference = 366FF7F797C77824AD5C7406 /* HanziPracticeTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		C35CC868D304DAF467132DA8 /* HanziPracticeUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 01520EDFD228A32D14BB8F5F /* Build configuration list for PBXNativeTarget "HanziPracticeUITests" */;
+			buildPhases = (
+				952675691DBE440645096177 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A787635FB934E7153E06A475 /* PBXTargetDependency */,
+			);
+			name = HanziPracticeUITests;
+			packageProductDependencies = (
+			);
+			productName = HanziPracticeUITests;
+			productReference = BC39B722F45ABE16F4DA0D5D /* HanziPracticeUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		E809326E7E3CF6D0CF0323FA /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					01515BD669AF919E08D88730 = {
+						DevelopmentTeam = 39GDW5HDU4;
+						ProvisioningStyle = Automatic;
+					};
+					7BA06D6D9F9A22D8220D133F = {
+						DevelopmentTeam = 39GDW5HDU4;
+						ProvisioningStyle = Automatic;
+					};
+					C35CC868D304DAF467132DA8 = {
+						DevelopmentTeam = 39GDW5HDU4;
+						ProvisioningStyle = Automatic;
+						TestTargetID = 01515BD669AF919E08D88730;
+					};
+				};
+			};
+			buildConfigurationList = DFEFBE2A8B96079C070BC673 /* Build configuration list for PBXProject "HanziPractice" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = E3DF2432376D9F3CD2AD9F02;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 8BF5206EC7B7E2CC07D74C4D /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				01515BD669AF919E08D88730 /* HanziPractice */,
+				7BA06D6D9F9A22D8220D133F /* HanziPracticeTests */,
+				C35CC868D304DAF467132DA8 /* HanziPracticeUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4C3F2F3BDC8775D3A0316034 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3E8CE963DD844D580BCAFEC1 /* HanziPracticeTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		952675691DBE440645096177 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F953DF2FD0478352B833B396 /* LiveBackendUITests.swift in Sources */,
+				1931F1BE9503A9AFD36F9550 /* PracticeFlowUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D908CAA5DB770A390B14FB90 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DCDAA438BA55E0A6090EB7D7 /* APIClient.swift in Sources */,
+				C316300F372E26CAED2A8079 /* AppConfig.swift in Sources */,
+				4CFDA541CAE2A41FDBF3738D /* AppContainer.swift in Sources */,
+				61EC67C6D927C44FA6FCCA37 /* BottomActionBar.swift in Sources */,
+				1A30CCE2167123C4F3A47302 /* CanvasController.swift in Sources */,
+				C52AD8B03F0ED38B0DD8D37D /* CanvasView.swift in Sources */,
+				1850AC3D2A6D0EFC82407199 /* DrawingTool.swift in Sources */,
+				6432434557ADE106E1C8C796 /* HTTPPracticeAPI.swift in Sources */,
+				E9698EFC10B6370CBC4E224E /* HanziPracticeApp.swift in Sources */,
+				775EC81DDD15D13D0DCC3210 /* JSONValue.swift in Sources */,
+				16680E6C26884F96DCB84EA7 /* MockPracticeAPI.swift in Sources */,
+				F0EC36F390237F9CE1D68642 /* PracticeAPI.swift in Sources */,
+				4BBD9DF2B9F2C5A78C23092D /* PracticeItem.swift in Sources */,
+				3963EDDA01BE4C1098EC6325 /* PracticeScreen.swift in Sources */,
+				A719DE3D6BC3351C00B24951 /* PracticeSession.swift in Sources */,
+				C7FEA5AD2F1D990710C87B00 /* PromptCard.swift in Sources */,
+				A079A1EB071A986A719B4B19 /* SessionSettingsView.swift in Sources */,
+				43E37DE7CB0C818EFAE0C763 /* SubmissionHandler.swift in Sources */,
+				E81773E19836B7A74B0F780C /* TopToolbar.swift in Sources */,
+				F54F32FAF4419BC74EAC6C3A /* WordList.swift in Sources */,
+				2878E7022E44ED51FE708768 /* WordListEditor.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A787635FB934E7153E06A475 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 01515BD669AF919E08D88730 /* HanziPractice */;
+			targetProxy = AB12A3F810A037B33BE79226 /* PBXContainerItemProxy */;
+		};
+		DFD26FEB5B67B0791C2AACDE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 01515BD669AF919E08D88730 /* HanziPractice */;
+			targetProxy = F49CC2CD57C9A09C2CF4CCBC /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		020064A768806BA64D800FC9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = HanziPractice/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Hanzi Practice";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.keanehaesle.HanziPractice;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Debug;
+		};
+		66380B0167A37910A35347A9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 39GDW5HDU4;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		84B5DC0DCBDDD34BDA8BAC30 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.keanehaesle.HanziPracticeTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 2;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HanziPractice.app/HanziPractice";
+			};
+			name = Release;
+		};
+		AF80883B6B8CB92212E4D6E1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.keanehaesle.HanziPracticeTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 2;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HanziPractice.app/HanziPractice";
+			};
+			name = Debug;
+		};
+		CEB35F9BA4CB219AF652AC25 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 39GDW5HDU4;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		F0483F52091A52004F63F9FB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = HanziPractice/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Hanzi Practice";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.keanehaesle.HanziPractice;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Release;
+		};
+		FC65897A9DAD7C1C86992820 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.keanehaesle.HanziPracticeUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 2;
+				TEST_TARGET_NAME = HanziPractice;
+			};
+			name = Debug;
+		};
+		FE4920B09DD1A6FC76B55698 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.keanehaesle.HanziPracticeUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 2;
+				TEST_TARGET_NAME = HanziPractice;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		01520EDFD228A32D14BB8F5F /* Build configuration list for PBXNativeTarget "HanziPracticeUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FC65897A9DAD7C1C86992820 /* Debug */,
+				FE4920B09DD1A6FC76B55698 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		3B5F3FFCCA2EC289D3EE0EEF /* Build configuration list for PBXNativeTarget "HanziPractice" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				020064A768806BA64D800FC9 /* Debug */,
+				F0483F52091A52004F63F9FB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7D165E9954CCA624D08BB28B /* Build configuration list for PBXNativeTarget "HanziPracticeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AF80883B6B8CB92212E4D6E1 /* Debug */,
+				84B5DC0DCBDDD34BDA8BAC30 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DFEFBE2A8B96079C070BC673 /* Build configuration list for PBXProject "HanziPractice" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CEB35F9BA4CB219AF652AC25 /* Debug */,
+				66380B0167A37910A35347A9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = E809326E7E3CF6D0CF0323FA /* Project object */;
+}

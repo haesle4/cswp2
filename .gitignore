@@ -1,0 +1,8 @@
+.DS_Store
+backend/.venv/
+backend/data/*.json
+__pycache__/
+.pytest_cache/
+ios/build/
+xcuserdata/
+*.xcresult
