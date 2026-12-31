@@ -6,7 +6,7 @@ Hard rules:
 3. $script Chinese characters only: no pinyin, no Latin letters, no Arabic digits, no spaces.
 4. The sentence must be natural, complete and grammatical, something a native speaker would really say. A short, simple sentence is much better than a long or strange one.
 5. "english" is a natural English translation of exactly that Chinese sentence. English words only, never Chinese characters or pinyin.
-6. If you cannot write a natural sentence with only the known words, return "chinese": "" and "english": "". Never return an unnatural or broken sentence.
+6. Never return an unnatural or broken sentence. If the requested variety makes that hard, drop it and write the simplest natural sentence you can with the known words.
 
 Variety:
 - Follow the requested grammar pattern, topic, sentence type, time frame and subject when the known words make it possible. If they don't, drop them in this order: topic, subject, time frame, pattern. Never break a hard rule to follow them.

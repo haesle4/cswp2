@@ -1,8 +1,9 @@
 import Observation
 @preconcurrency import PencilKit
 
-/// Owns the writing surface's state: current tool, undo/redo, clearing.
-/// The PKCanvasView registers itself via `attach(_:)`. Nothing else touches PencilKit directly.
+/// Owns the writing tools and the undo/redo/clear state of the page on screen.
+/// Each notebook page has its own PKCanvasView; the visible one registers itself via `makeCurrent`.
+/// Nothing else touches PencilKit directly.
 @MainActor
 @Observable
 final class CanvasController {
@@ -12,16 +13,29 @@ final class CanvasController {
     private(set) var canUndo = false
     private(set) var canRedo = false
     private(set) var isEmpty = true
-    /// Bounding box of everything written on the page (nil when empty), in page coordinates.
-    private(set) var contentBounds: CGRect?
 
+    @ObservationIgnored private let drawings: PageDrawings
     @ObservationIgnored private weak var canvasView: PKCanvasView?
 
-    var drawing: PKDrawing { canvasView?.drawing ?? PKDrawing() }
+    init(drawings: PageDrawings) {
+        self.drawings = drawings
+    }
 
-    func attach(_ view: PKCanvasView) {
+    /// What a page's canvas starts with.
+    func savedDrawing(for page: UUID) -> PKDrawing { drawings.drawing(for: page) }
+
+    /// The toolbar now acts on this canvas.
+    func makeCurrent(_ view: PKCanvasView) {
+        guard canvasView !== view else { return }
         canvasView = view
         view.tool = tool.pkTool
+        refresh()
+    }
+
+    /// A page's canvas went away (page turned far enough to be unloaded).
+    func release(_ view: PKCanvasView) {
+        guard canvasView === view else { return }
+        canvasView = nil
         refresh()
     }
 
@@ -38,30 +52,24 @@ final class CanvasController {
     /// "Clear page" button. Undoable.
     func clear() {
         guard let view = canvasView, !view.drawing.strokes.isEmpty else { return }
-        setDrawingUndoably(PKDrawing())
+        setDrawingUndoably(PKDrawing(), on: view)
     }
 
-    /// Fresh page for a new sentence. Not undoable; also drops the undo history.
-    func newPage() {
-        guard let view = canvasView else { return }
-        view.drawing = PKDrawing()
-        view.undoManager?.removeAllActions()
-        tool = .pen
-        refresh()
-    }
-
-    /// Called by CanvasView whenever strokes change.
-    func drawingDidChange() {
+    /// Called by a page's canvas whenever its strokes change: saves them, refreshes the toolbar.
+    func drawingDidChange(in view: PKCanvasView, page: UUID) {
+        drawings.setDrawing(view.drawing, for: page)
+        guard view === canvasView else { return }
         refresh()
         // PencilKit may register the stroke's undo action after this callback; check again next turn.
         Task { @MainActor [weak self] in self?.refresh() }
     }
 
-    private func setDrawingUndoably(_ new: PKDrawing) {
-        guard let view = canvasView else { return }
+    private func setDrawingUndoably(_ new: PKDrawing, on view: PKCanvasView) {
         let old = view.drawing
-        view.undoManager?.registerUndo(withTarget: self) { target in
-            MainActor.assumeIsolated { target.setDrawingUndoably(old) }   // registers the redo
+        view.undoManager?.registerUndo(withTarget: self) { [weak view] target in
+            MainActor.assumeIsolated {
+                if let view { target.setDrawingUndoably(old, on: view) }   // registers the redo
+            }
         }
         view.drawing = new
         refresh()
@@ -71,6 +79,5 @@ final class CanvasController {
         canUndo = canvasView?.undoManager?.canUndo ?? false
         canRedo = canvasView?.undoManager?.canRedo ?? false
         isEmpty = canvasView?.drawing.strokes.isEmpty ?? true
-        contentBounds = isEmpty ? nil : canvasView?.drawing.bounds
     }
 }

@@ -21,6 +21,17 @@ enum AppConfig {
         ProcessInfo.processInfo.arguments.contains("-mockAPI")
     }
 
+    /// The notebook's folder in the app's Documents. The mock API gets its own, so testing never touches real pages.
+    static var notebookDirectory: URL {
+        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        return documents.appendingPathComponent(useMockAPI ? "MockNotebook" : "Notebook", isDirectory: true)
+    }
+
+    /// Launch argument `-resetNotebook` deletes the notebook first (used by UI tests).
+    static var resetNotebook: Bool {
+        ProcessInfo.processInfo.arguments.contains("-resetNotebook")
+    }
+
     /// Generating can take a few LLM attempts.
     static let requestTimeout: TimeInterval = 90
 }

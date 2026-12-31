@@ -44,6 +44,7 @@ struct BottomActionBar: View {
 
 private extension BottomActionBar {
     var showsGradeArea: Bool {
+        guard session.isViewingActivePage else { return false }
         switch session.phase {
         case .revealed, .grading, .graded: return true
         default: return false
@@ -66,9 +67,9 @@ private extension BottomActionBar {
             }
         case .grading(let item, let grade):
             GradeButtons(item: item, enabled: false, selected: grade) { _ in }
-        case .graded(_, let grade, let result):
-            let next = result.cards.first.map { IntervalFormatter.long(days: $0.intervalDays) } ?? ""
-            Label("\(grade.title) · next review \(next)", systemImage: "calendar")
+        case .graded(_, let grade, let days):
+            let next = days.map { " · next review " + IntervalFormatter.long(days: $0) } ?? ""
+            Label("\(grade.title)\(next)", systemImage: "calendar")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .accessibilityIdentifier("prompt.graded")

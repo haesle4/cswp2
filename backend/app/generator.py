@@ -63,10 +63,10 @@ def word_only_item(target: VocabWord, reason: str) -> PracticeItem:
 
 
 class LLMSentenceGenerator:
-    def __init__(self, llm: LLMClient, script: str = "Simplified", max_retries: int = 4):
+    def __init__(self, llm: LLMClient, script: str = "Simplified", max_retries: int = 3):
         self.llm = llm
         self.script = script
-        self.max_retries = max(1, max_retries)
+        self.max_retries = max(0, max_retries)   # retries after the first attempt
         self.system_t = _load_prompt("system.md")
         self.user_t = _load_prompt("generate.md")
 
@@ -96,16 +96,15 @@ class LLMSentenceGenerator:
     def generate(self, target: VocabWord, spec: VariationSpec, allowed: set[str],
                  known_words: list[str]) -> PracticeItem:
         feedback, last_problem = "", "no attempts made"
-        for attempt in range(1, self.max_retries + 1):
-            use_pattern = attempt < self.max_retries   # last try drops the pattern constraint
+        attempts = self.max_retries + 1
+        for attempt in range(1, attempts + 1):
+            use_pattern = attempt < attempts or attempts == 1   # last try drops the pattern constraint
             system, user = self.render(target, spec, allowed, known_words, use_pattern, feedback)
             try:
                 out = self.llm.complete_json(system, user, LLM_OUTPUT_SCHEMA)
             except LLMError as e:
                 raise GenerationError(str(e)) from e   # connection problems won't fix themselves
 
-            if isinstance(out.get("chinese"), str) and not out["chinese"].strip():
-                return word_only_item(target, "the model could not write a natural sentence with known words")
             problem = self.validate(out, target.word, allowed)
             if problem is None:
                 return PracticeItem(
@@ -117,8 +116,9 @@ class LLMSentenceGenerator:
                           "pattern_used": bool(out.get("pattern_used")) and use_pattern, **spec.as_meta()},
                 )
             last_problem = problem
-            feedback = f"Your previous answer was rejected because {problem}. Write a new sentence that fixes this."
-            log.info("Rejected LLM output (attempt %d/%d): %s | %r", attempt, self.max_retries, problem, out)
+            feedback = (f"Your previous answer was rejected because {problem}. Write a new sentence that fixes this. "
+                        "A short, simple sentence of 3 to 6 characters is fine.")
+            log.info("Rejected LLM output (attempt %d/%d): %s | %r", attempt, attempts, problem, out)
 
         return word_only_item(target, last_problem)
 
@@ -127,7 +127,7 @@ class LLMSentenceGenerator:
         """Return why the output is unusable, or None if it's fine."""
         chinese, english = out.get("chinese"), out.get("english")
         if not isinstance(chinese, str) or not chinese.strip():
-            return "the Chinese sentence was missing"
+            return "you returned no sentence"
         if not isinstance(english, str) or not english.strip():
             return "the English translation was missing"
         if _LATIN_OR_DIGIT.search(chinese):

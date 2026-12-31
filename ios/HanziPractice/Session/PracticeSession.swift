@@ -1,62 +1,91 @@
 import Foundation
 import Observation
 
-/// The practice loop: generate → write → submit → reveal → grade.
+/// The practice loop: generate → write → submit → reveal → grade, one notebook page per item.
+/// The notebook is the record: the loop's state is read from its last page, so it survives relaunch.
 /// UI reads `phase` / `today` and calls the methods. It holds no logic itself.
 @MainActor
 @Observable
 final class PracticeSession {
     enum Phase: Equatable {
-        case empty                                         // nothing generated yet
+        case empty                                             // notebook has no pages yet
         case loading
-        case prompting(PracticeItem)                       // English shown; user is writing
-        case revealed(PracticeItem)                        // Chinese shown; waiting for a grade
+        case prompting(PracticeItem)                           // English shown; user is writing
+        case revealed(PracticeItem)                            // Chinese shown; waiting for a grade
         case grading(PracticeItem, Grade)
-        case graded(PracticeItem, Grade, ReviewResponse)   // next review time shown
+        case graded(PracticeItem, Grade, nextReviewDays: Double?)
         case doneForToday(DailyStats)
         case failed(String)
     }
 
-    private(set) var phase: Phase = .empty
-    /// Today's plan progress; refreshed from every server response.
-    private(set) var today: DailyStats?
-    /// Shown under the grade buttons if saving a grade fails (the answer stays visible).
-    private(set) var gradeError: String?
-    /// "1)", "2)", ... like questions on an assignment. Counts items shown since launch.
-    private(set) var questionNumber = 0
-
-    @ObservationIgnored private let api: PracticeAPI
-    @ObservationIgnored private let canvas: CanvasController
-    @ObservationIgnored private let submissionHandler: SubmissionHandler
-
-    init(api: PracticeAPI, canvas: CanvasController, submissionHandler: SubmissionHandler) {
-        self.api = api
-        self.canvas = canvas
-        self.submissionHandler = submissionHandler
+    /// What's happening right now, beyond what the last page records.
+    enum Activity: Equatable {
+        case idle
+        case loading
+        case grading(Grade)
+        case doneForToday(DailyStats)
+        case failed(String)
     }
 
-    var currentItem: PracticeItem? {
-        switch phase {
-        case .prompting(let item), .revealed(let item), .grading(let item, _), .graded(let item, _, _): return item
-        default: return nil
+    let notebook: Notebook
+    let navigator: PageNavigator
+    private(set) var activity: Activity = .idle
+    /// Today's plan progress; refreshed from every server response.
+    private(set) var today: DailyStats?
+    /// Shown next to the grade buttons if saving a grade fails (the answer stays visible).
+    private(set) var gradeError: String?
+
+    @ObservationIgnored private let api: PracticeAPI
+    @ObservationIgnored private let submissionHandler: SubmissionHandler
+
+    init(api: PracticeAPI, notebook: Notebook, navigator: PageNavigator, submissionHandler: SubmissionHandler) {
+        self.api = api
+        self.notebook = notebook
+        self.navigator = navigator
+        self.submissionHandler = submissionHandler
+        navigator.show(notebook.pages.count - 1)   // open at the last page
+    }
+
+    /// The page being worked on: always the last one.
+    var activePage: NotebookPage? { notebook.pages.last }
+
+    /// Pages plus the blank page after them.
+    var sheetCount: Int { notebook.pages.count + 1 }
+
+    var isViewingActivePage: Bool {
+        activePage != nil && navigator.index == notebook.pages.count - 1
+    }
+
+    var phase: Phase {
+        switch activity {
+        case .loading: return .loading
+        case .doneForToday(let stats): return .doneForToday(stats)
+        case .failed(let message): return .failed(message)
+        case .grading(let grade):
+            guard let page = activePage else { return .empty }
+            return .grading(page.item, grade)
+        case .idle:
+            guard let page = activePage else { return .empty }
+            if let grade = page.grade { return .graded(page.item, grade, nextReviewDays: page.nextReviewDays) }
+            return page.revealed ? .revealed(page.item) : .prompting(page.item)
         }
     }
 
     var canGenerate: Bool {
-        switch phase {
+        switch activity {
         case .loading, .grading: return false
         default: return true
         }
     }
 
     var canSubmit: Bool {
-        if case .prompting = phase { return true }
-        return false
+        guard isViewingActivePage, case .prompting = phase else { return false }
+        return true
     }
 
     var canGrade: Bool {
-        if case .revealed = phase { return true }
-        return false
+        guard isViewingActivePage, case .revealed = phase else { return false }
+        return true
     }
 
     /// Generate is the main action whenever there is nothing to submit or grade.
@@ -76,52 +105,65 @@ final class PracticeSession {
         if let stats = try? await api.fetchToday() { today = stats }
     }
 
-    /// Clears the page and fetches the next item. After "All done", this asks for extra practice.
+    func turnPage(_ direction: PageTurn) {
+        navigator.turn(direction, sheetCount: sheetCount)
+    }
+
+    /// Turns to the blank page at the end and fetches the next item onto it.
+    /// After "All done", this asks for extra practice.
     func generate() async {
         guard canGenerate else { return }
         let extra: Bool
-        if case .doneForToday = phase { extra = true } else { extra = false }
-        canvas.newPage()
+        if case .doneForToday = activity { extra = true } else { extra = false }
         gradeError = nil
-        phase = .loading
+        activity = .loading
+        navigator.show(notebook.pages.count)
         do {
             let response = try await api.next(extra: extra)
             today = response.today
             if let item = response.item {
-                questionNumber += 1
-                phase = .prompting(item)
+                notebook.addPage(for: item)   // the blank page becomes this item's page
+                activity = .idle
             } else {
-                phase = .doneForToday(response.today)
+                activity = .doneForToday(response.today)
             }
         } catch {
-            phase = .failed(error.localizedDescription)
+            activity = .failed(error.localizedDescription)
         }
     }
 
-    /// Hands the attempt to the SubmissionHandler, then reveals the answer.
+    /// Hands the attempt to the SubmissionHandler, then reveals the answer below the writing.
     func submit() async {
-        guard case .prompting(let item) = phase else { return }
-        let submission = Submission(item: item, drawing: canvas.drawing, submittedAt: Date())
+        guard canSubmit, let page = activePage else { return }
+        let drawing = notebook.drawing(for: page.id)
+        let submission = Submission(item: page.item, drawing: drawing, submittedAt: Date())
         do {
             try await submissionHandler.handle(submission)
         } catch {
             print("Submission handler failed: \(error)")   // never block the reveal
         }
-        phase = .revealed(item)
+        let writing = drawing.strokes.isEmpty ? nil : drawing.bounds
+        notebook.updatePage(page.id) {
+            $0.revealed = true
+            $0.answerTop = PageLayout.answerTop(below: writing)
+        }
     }
 
-    /// Sends the FSRS grade for the revealed item.
+    /// Sends the FSRS grade for the revealed item and writes it on the page.
     func grade(_ grade: Grade) async {
-        guard case .revealed(let item) = phase else { return }
+        guard canGrade, let page = activePage else { return }
         gradeError = nil
-        phase = .grading(item, grade)
+        activity = .grading(grade)
         do {
-            let response = try await api.submitReview(itemId: item.id, grade: grade)
+            let response = try await api.submitReview(itemId: page.item.id, grade: grade)
             today = response.today
-            phase = .graded(item, grade, response)
+            notebook.updatePage(page.id) {
+                $0.grade = grade
+                $0.nextReviewDays = response.cards.first?.intervalDays
+            }
         } catch {
             gradeError = error.localizedDescription
-            phase = .revealed(item)
         }
+        activity = .idle
     }
 }

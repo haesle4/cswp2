@@ -2,11 +2,12 @@ import SwiftUI
 
 @main
 struct HanziPracticeApp: App {
-    @State private var container = AppContainer.live()
+    /// Built once. (A `@State` initial value would be re-evaluated whenever the App struct is re-created.)
+    @MainActor private static let container = AppContainer.live()
 
     var body: some Scene {
         WindowGroup {
-            PracticeScreen(container: container)
+            PracticeScreen(container: Self.container)
         }
     }
 }

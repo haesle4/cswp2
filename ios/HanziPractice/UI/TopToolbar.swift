@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// Thin strip at the top: session menu on the left, writing tools on the right.
+/// Thin strip at the top: session menu on the left, page turning in the middle, writing tools on the right.
 struct TopToolbar: View {
     let canvas: CanvasController
+    let session: PracticeSession
     let settingsEditor: StudySettingsEditor
-    let today: DailyStats?
     @State private var showingSettings = false
 
     var body: some View {
@@ -15,8 +15,12 @@ struct TopToolbar: View {
                 Label("Session", systemImage: "slider.horizontal.3")
             }
             .popover(isPresented: $showingSettings, arrowEdge: .top) {
-                SessionSettingsView(editor: settingsEditor, today: today, isPresented: $showingSettings)
+                SessionSettingsView(editor: settingsEditor, today: session.today, isPresented: $showingSettings)
             }
+
+            Spacer()
+
+            PageControls(session: session)
 
             Spacer()
 
@@ -39,6 +43,27 @@ struct TopToolbar: View {
         .padding(.horizontal, 12)
         .frame(height: 48)
         .background(.bar)
+    }
+}
+
+/// "‹ Page 3 of 7 ›". Two-finger swipes on the page do the same.
+private struct PageControls: View {
+    let session: PracticeSession
+
+    var body: some View {
+        let index = session.navigator.index
+        let pageCount = session.notebook.pages.count
+        HStack(spacing: 2) {
+            ToolbarIconButton(title: "Previous page", systemImage: "chevron.left") { session.turnPage(.back) }
+                .disabled(index == 0)
+            Text(index < pageCount ? "Page \(index + 1) of \(pageCount)" : "New page")
+                .font(.subheadline.monospacedDigit())
+                .foregroundStyle(.secondary)
+                .frame(minWidth: 110)
+                .accessibilityIdentifier("page.indicator")
+            ToolbarIconButton(title: "Next page", systemImage: "chevron.right") { session.turnPage(.forward) }
+                .disabled(index >= session.sheetCount - 1)
+        }
     }
 }
 

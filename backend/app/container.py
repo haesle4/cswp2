@@ -41,7 +41,7 @@ def build_llm(cfg: dict) -> LLMClient:
 def build_generator(cfg: dict) -> SentenceGenerator:
     gen = cfg.get("generation", {})
     return LLMSentenceGenerator(build_llm(cfg), script=gen.get("script", "Simplified"),
-                                max_retries=gen.get("max_retries", 4))
+                                max_retries=gen.get("max_retries", 3))
 
 
 def build_scheduler(cfg: dict) -> Scheduler:

@@ -2,7 +2,9 @@
 
 An iPad app for practicing handwritten Chinese. Tap **Generate** to see an English sentence. Write the Chinese by hand on the page, then tap **Submit** to reveal the correct sentence. Grade yourself (Again / Hard / Good / Easy) and FSRS schedules the word's next review.
 
-Each day's plan is the words FSRS says are due, plus a set number of new **HSK 3.0** words (levels 1–4, 3,181 words, most common first). Sentences only use characters from words you've already started, plus the word being tested. When that's impossible (early on), the prompt is the word itself.
+The page is a notebook: each question gets its own numbered page (black question, your blue writing, the red answer below it, and the grade). Generate turns to a fresh page; swipe with **two fingers** (or use ‹ › at the top) to flip back through every page you've written. One finger and the Pencil always write, on any page. The notebook is saved on the iPad (`Documents/Notebook`).
+
+Each day's plan is the words FSRS says are due, plus a set number of new **HSK 3.0** words (levels 1–4, 3,181 words, most common first). Sentences only use characters from words you've already started, plus the word being tested. A sentence that breaks a rule (unknown characters, missing word, wrong language, or no sentence at all) is sent back to Qwen with the reason, up to 3 retries; after that the prompt is the word itself. Until you've started 20 words (`min_known_words`), prompts are the word itself without asking Qwen.
 
 ```
 iPad app (SwiftUI + PencilKit)  ──HTTP/JSON──▶  backend/ (FastAPI on your Mac)  ──▶  Ollama (qwen2.5)
@@ -61,7 +63,7 @@ Each piece sits behind a small interface. Swaps are wired in one place per side:
 | Prompt wording | `backend/app/prompts/system.md`, `generate.md` (`$word`, `$known`, `$pattern_line`, ...) |
 | Grammar patterns, topics, sentence types, subjects | `backend/app/variation/grammar_patterns.json`, `dimensions.json` (data only) |
 | How variety is chosen | `backend/app/variation/picker.py` |
-| Model, retries, context size, min known words before sentences | `backend/config.json` |
+| Model, retries (`max_retries` = retries after the first try), context size, min known words before sentences | `backend/config.json` |
 | FSRS weights, desired retention, day rollover hour | `backend/config.json` → `srs` |
 | FSRS formulas / scheduling | `backend/app/srs/fsrs.py`, `scheduler.py` |
 | Which word comes next, daily counts | `backend/app/srs/planner.py` |
@@ -71,10 +73,14 @@ Each piece sits behind a small interface. Swaps are wired in one place per side:
 | Storage | `backend/app/store.py` (protocols + `SqliteStore`) |
 | API contract | `backend/app/models.py` ⇄ `ios/HanziPractice/Models/` (keep in sync; put experiments in `meta` first) |
 | What Submit does (upload drawing, grading, FSRS) | new `SubmissionHandler` in `ios/HanziPractice/Session/SubmissionHandler.swift`, wire it in `AppContainer` |
-| New practice phases | `PracticeSession.Phase` + `UI/PromptCard.swift` |
+| New practice phases | `PracticeSession.Phase` / `Activity` + `UI/AssignmentPage.swift` |
+| What's on a notebook page | `Notebook/NotebookPage.swift` (data, `PageLayout`) + `UI/AssignmentPage.swift` (drawing it) |
+| Where the notebook is saved (iCloud, server...) | new `NotebookStore` in `Notebook/NotebookStore.swift`, wire it in `AppContainer` |
+| Page turning (gesture, animation) | `Notebook/PageSwipe.swift`, `Notebook/PageNavigator.swift`, `UI/NotebookView.swift` |
 | Writing tools (highlighter, colors, eraser mode) | `ios/HanziPractice/Canvas/DrawingTool.swift` |
 | New backend calls | `Services/PracticeAPI.swift` (protocol) + `HTTPPracticeAPI.swift` + `MockPracticeAPI.swift` |
-| Grade buttons, done state | `UI/PromptCard.swift` (`GradeButtons`) |
+| Grade buttons | `UI/GradeButtons.swift`, shown by `UI/BottomActionBar.swift` |
+| "All done" / loading / blank next page | `UI/AssignmentPage.swift` (`BlankPage`) |
 | Today counter | `UI/BottomActionBar.swift` (`TodayProgressView`) |
 | More session settings | `UI/SessionSettingsView.swift` + `Session/StudySettingsEditor.swift` |
 | Backend address | `ios/HanziPractice/Config/AppConfig.swift` |

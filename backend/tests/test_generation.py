@@ -31,10 +31,10 @@ def test_target_word_characters_are_allowed_even_if_unseen():
     assert LLMSentenceGenerator(llm).generate(WORD, spec(allowed=allowed), allowed, KNOWN).chinese == "我喜欢。"
 
 
-def test_all_attempts_failing_falls_back_to_word_only():
+def test_three_retries_then_word_only():
     llm = FakeLLM([{"chinese": "我喜欢吃饭。", "english": "I like to eat.", "pattern_used": False}])
     item = LLMSentenceGenerator(llm, max_retries=3).generate(WORD, spec(), ALLOWED, KNOWN)
-    assert len(llm.calls) == 3
+    assert len(llm.calls) == 4          # first attempt + 3 retries
     assert item.chinese == "喜欢" and item.english == "to like; to be fond of"
     assert item.meta["generator"] == "word_only"
 
@@ -50,8 +50,9 @@ def test_llm_down_raises_instead_of_falling_back():
 def test_last_attempt_drops_pattern():
     llm = FakeLLM([{"chinese": "x", "english": "", "pattern_used": False}])
     LLMSentenceGenerator(llm, max_retries=2).generate(WORD, spec(), ALLOWED, KNOWN)
-    assert "Structure example" in llm.calls[0][1]
-    assert "none; any simple structure" in llm.calls[1][1]
+    assert len(llm.calls) == 3
+    assert "Structure example" in llm.calls[0][1] and "Structure example" in llm.calls[1][1]
+    assert "none; any simple structure" in llm.calls[2][1]
 
 
 def test_prompt_lists_allowed_characters_and_recent_sentences():
@@ -90,10 +91,12 @@ def test_picker_skips_subjects_with_unknown_characters():
     assert s.subject == "你"
 
 
-def test_model_giving_up_returns_word_only_immediately():
-    llm = FakeLLM([{"chinese": "", "english": "", "pattern_used": False}])
+def test_empty_answer_is_retried_like_any_bad_sentence():
+    llm = FakeLLM([{"chinese": "", "english": "", "pattern_used": False},
+                   {"chinese": "我喜欢老师。", "english": "I like the teacher.", "pattern_used": False}])
     item = LLMSentenceGenerator(llm).generate(WORD, spec(), ALLOWED, KNOWN)
-    assert item.meta["generator"] == "word_only" and len(llm.calls) == 1
+    assert item.chinese == "我喜欢老师。" and len(llm.calls) == 2
+    assert "you returned no sentence" in llm.calls[1][1]
 
 
 def test_large_vocabulary_lists_characters_instead_of_words():

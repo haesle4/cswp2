@@ -1,3 +1,4 @@
+import PencilKit
 import XCTest
 @testable import HanziPractice
 
@@ -70,8 +71,10 @@ private actor RecordingHandler: SubmissionHandler {
 @MainActor
 final class PracticeSessionTests: XCTestCase {
     private func session(_ api: PracticeAPI = MockPracticeAPI(latency: .zero, newPerDay: 2),
+                         store: NotebookStore = InMemoryNotebookStore(),
                          handler: SubmissionHandler = NoOpSubmissionHandler()) -> PracticeSession {
-        PracticeSession(api: api, canvas: CanvasController(), submissionHandler: handler)
+        PracticeSession(api: api, notebook: Notebook(store: store), navigator: PageNavigator(),
+                        submissionHandler: handler)
     }
 
     func testFullLoopGenerateSubmitGrade() async {
@@ -79,26 +82,60 @@ final class PracticeSessionTests: XCTestCase {
         let s = session(handler: handler)
         await s.start()
         XCTAssertEqual(s.today?.total, 2)
+        XCTAssertEqual(s.phase, .empty)
 
         await s.generate()
         guard case .prompting(let item) = s.phase else { return XCTFail("expected prompting, got \(s.phase)") }
         XCTAssertFalse(s.canGrade)
-        XCTAssertEqual(s.questionNumber, 1)
+        XCTAssertEqual(s.notebook.pages.map(\.number), [1])
+        XCTAssertEqual(s.navigator.index, 0)
 
         await s.submit()
         XCTAssertEqual(s.phase, .revealed(item))
         XCTAssertTrue(s.canGrade)
+        XCTAssertEqual(s.activePage?.answerTop, Double(PageLayout.minAnswerTop))   // blank page → under the question
         let received = await handler.received
         XCTAssertEqual(received, [item])
 
         await s.grade(.good)
-        guard case .graded(_, .good, let result) = s.phase else { return XCTFail("expected graded, got \(s.phase)") }
-        XCTAssertEqual(result.cards.first?.intervalDays, 3.2)
+        XCTAssertEqual(s.phase, .graded(item, .good, nextReviewDays: 3.2))
+        XCTAssertEqual(s.activePage?.grade, .good)
         XCTAssertEqual(s.today?.done, 1)
         XCTAssertTrue(s.generateIsPrimary)
 
+        await s.generate()   // turns to a fresh page numbered 2
+        XCTAssertEqual(s.notebook.pages.map(\.number), [1, 2])
+        XCTAssertEqual(s.navigator.index, 1)
+    }
+
+    func testOldPagesKeepTheirAnswerAndGradeAndCannotBeResubmitted() async {
+        let s = session()
+        await s.generate(); await s.submit(); await s.grade(.hard)
         await s.generate()
-        XCTAssertEqual(s.questionNumber, 2)
+        s.turnPage(.back)
+        XCTAssertEqual(s.navigator.index, 0)
+        XCTAssertFalse(s.isViewingActivePage)
+        XCTAssertFalse(s.canSubmit, "Submit acts on the newest page only")
+        XCTAssertTrue(s.notebook.pages[0].revealed)
+        XCTAssertEqual(s.notebook.pages[0].grade, .hard)
+
+        s.turnPage(.forward); s.turnPage(.forward)
+        XCTAssertEqual(s.navigator.index, 2, "the blank page after the last one")
+        s.turnPage(.forward)
+        XCTAssertEqual(s.navigator.index, 2, "can't go past the blank page")
+    }
+
+    func testNotebookSurvivesRelaunch() async {
+        let store = InMemoryNotebookStore()
+        let first = session(store: store)
+        await first.generate(); await first.submit(); await first.grade(.good)
+        await first.generate(); await first.submit()   // revealed, not graded yet
+
+        let relaunched = session(store: store)
+        XCTAssertEqual(relaunched.notebook.pages.map(\.number), [1, 2])
+        XCTAssertEqual(relaunched.navigator.index, 1, "opens at the last page")
+        guard case .revealed = relaunched.phase else { return XCTFail("expected revealed, got \(relaunched.phase)") }
+        XCTAssertTrue(relaunched.canGrade)
     }
 
     func testDoneForTodayThenExtra() async {
@@ -109,10 +146,13 @@ final class PracticeSessionTests: XCTestCase {
         await s.generate()
         guard case .doneForToday(let stats) = s.phase else { return XCTFail("expected done, got \(s.phase)") }
         XCTAssertTrue(stats.finished)
+        XCTAssertEqual(s.notebook.pages.count, 2, "'All done' is not a page")
+        XCTAssertEqual(s.navigator.index, 2)
 
         await s.generate()   // after "done", Generate asks for extra practice
         guard case .prompting(let extra) = s.phase else { return XCTFail("expected extra item, got \(s.phase)") }
         XCTAssertFalse(extra.isNewWord)
+        XCTAssertEqual(s.activePage?.number, 3)
     }
 
     func testCannotGradeBeforeReveal() async {
@@ -126,5 +166,54 @@ final class PracticeSessionTests: XCTestCase {
         let s = session(FailingAPI())
         await s.generate()
         XCTAssertEqual(s.phase, .failed("Ollama is down."))
+        XCTAssertTrue(s.notebook.pages.isEmpty)
+    }
+}
+
+final class NotebookStoreTests: XCTestCase {
+    func testFileStoreRoundTrip() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = FileNotebookStore(directory: dir)
+        XCTAssertEqual(try store.loadPages(), [])
+
+        var page = NotebookPage(number: 1, item: PracticeItem(english: "Hello.", chinese: "你好。", targetWords: ["你好"],
+                                                              meta: ["generator": .string("llm")]))
+        page.revealed = true
+        page.answerTop = 212
+        page.grade = .good
+        try store.savePages([page])
+        try store.saveDrawing(Data([1, 2, 3]), for: page.id)
+
+        let reopened = FileNotebookStore(directory: dir)
+        let loaded = try reopened.loadPages()
+        XCTAssertEqual(loaded.map(\.id), [page.id])
+        XCTAssertEqual(loaded.first?.item, page.item)
+        XCTAssertEqual(loaded.first?.grade, .good)
+        XCTAssertEqual(loaded.first?.answerTop, 212)
+        XCTAssertEqual(try reopened.loadDrawing(for: page.id), Data([1, 2, 3]))
+        XCTAssertNil(try reopened.loadDrawing(for: UUID()))
+    }
+
+    @MainActor
+    func testNumbersContinueAndDrawingsAreSaved() {
+        let store = InMemoryNotebookStore()
+        let notebook = Notebook(store: store)
+        let a = notebook.addPage(for: PracticeItem(english: "a", chinese: "一", targetWords: []))
+        let b = notebook.addPage(for: PracticeItem(english: "b", chinese: "二", targetWords: []))
+        XCTAssertEqual([a.number, b.number], [1, 2])
+
+        notebook.setDrawing(PKDrawing(), for: a.id)
+        XCTAssertNotNil(try store.loadDrawing(for: a.id))
+        XCTAssertEqual(Notebook(store: store).pages.count, 2)
+    }
+}
+
+final class PageLayoutTests: XCTestCase {
+    func testAnswerGoesBelowWritingAndStaysOnPage() {
+        XCTAssertEqual(PageLayout.answerTop(below: nil), PageLayout.minAnswerTop)
+        XCTAssertEqual(PageLayout.answerTop(below: CGRect(x: 0, y: 200, width: 100, height: 300)),
+                       500 + PageLayout.answerGap)
+        XCTAssertEqual(PageLayout.clampedAnswerTop(2000, pageHeight: 900), 900 - PageLayout.answerBottomInset)
     }
 }
