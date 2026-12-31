@@ -25,7 +25,7 @@ class PracticeService:
                  picker: VariationPicker, cards: CardStore, reviews: ReviewStore, items: ItemStore,
                  settings: SettingsStore, clock: Callable[[], datetime] = utcnow, recent_window: int = 10,
                  min_known_words: int = 20, sentences_from_level: int = 2,
-                 romanizer: Romanizer | None = None):
+                 romanizer: Romanizer | None = None, vocab_scope: str = "started"):
         self.planner = planner
         self.scheduler = scheduler
         self.generator = generator
@@ -39,6 +39,7 @@ class PracticeService:
         self.min_known_words = min_known_words   # below this, sentences are near impossible: practice words
         self.sentences_from_level = sentences_from_level   # below this HSK level, every prompt is the word itself
         self.romanizer = romanizer   # None = no pinyin
+        self.vocab_scope = vocab_scope   # "started", or "level": any word up to the level reached
 
     def today(self) -> DailyStats:
         return self.planner.today(self.clock())
@@ -50,7 +51,7 @@ class PracticeService:
         if target is None:
             return NextResponse(item=None, today=today)
 
-        known = self.planner.known_words()
+        known = self.planner.known_words(self.vocab_scope, now)
         # The learner's level: the highest level started (or skipped), counting a new word about to be introduced.
         level = max(today.level_reached, target.vocab.level if target.is_new else 0)
         if level < self.sentences_from_level:

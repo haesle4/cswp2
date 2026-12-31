@@ -1,0 +1,258 @@
+<title>Sentence naturalness ratings</title>
+<meta name="claude:search" content="A bilingual (Chinese and English) rating sheet for short Chinese practice sentences. One sentence at a time is shown large with its English translation and target word; the rater marks how natural it sounds from 1 to 5 and can suggest a more natural wording. Each person's ratings are saved separately as they go, like a teacher marking homework slips with a red pen.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a teacher marking a stack of homework slips
+   IDEA a marking slip: the sentence printed large, a red-pen score circled under it
+   PICTURE the current sentence card, Chinese set big in a serif, with the five score stamps
+   COLOUR paper white, ink near-black, teacher's red #d7261e, pale red wash for chosen
+   TYPE Noto Serif SC for Chinese, Instrument Sans for everything else
+   LAYOUT laptop: title row with progress and language switch, card centred under it; phone: same order, stamps in a row */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141211);--ink:light-dark(#1b1a19,#efebe7);--muted:light-dark(#6b6661,#a8a19a);--line:light-dark(#e4dfda,#33302d);--red:light-dark(#d7261e,#ff5a4e);--wash:light-dark(#fdecea,#3a1c19);--card:light-dark(#fffdfb,#1c1a18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans","PingFang SC","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:860px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0}
+.sub{color:var(--muted);margin:6px 0 0;max-width:62ch}
+.side{display:flex;flex-direction:column;align-items:end;gap:8px}
+.lang{display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{font:inherit;font-size:14px;cursor:pointer;border:0;background:none;color:var(--muted);padding:6px 14px;min-height:36px}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.prog{white-space:nowrap}
+.prog b{font-size:28px;font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:16px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+.card{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,4vw,44px)}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;color:var(--muted);font-size:14px}
+.zh{font-family:"Noto Serif SC","Songti SC",serif;font-weight:700;font-size:clamp(34px,7vw,60px);line-height:1.3;margin:18px 0 8px;overflow-wrap:anywhere}
+.zh mark{background:none;color:inherit;border-bottom:3px solid var(--red)}
+.en{font-size:19px;margin:0 0 4px}
+.note{display:block;margin-top:20px;font-size:14px;color:var(--muted)}
+.note input{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+.note input:focus{outline:none;border-color:var(--red)}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:20px}
+.scale button{font:inherit;cursor:pointer;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:12px 8px;min-height:88px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.scale button:hover{border-color:var(--red)}
+.scale button:focus-visible,.nav button:focus-visible,.lang button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.scale button:disabled{cursor:default;opacity:.5}
+.scale button b{font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.scale button span{font-size:13px;color:var(--muted);line-height:1.25}
+.scale button[aria-pressed=true]{background:var(--wash);border-color:var(--red);color:var(--red)}
+.scale button[aria-pressed=true] b{border:2.5px solid var(--red);border-radius:50%;width:44px;height:44px;display:grid;place-items:center}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;flex-wrap:wrap}
+.nav button{font:inherit;font-weight:600;cursor:pointer;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.nav button:disabled{opacity:.4;cursor:default}
+.hint{color:var(--muted);font-size:14px}
+.status{margin-top:14px;font-size:14px;color:var(--muted);min-height:1.5em}
+.empty{margin-top:24px;padding:40px;border:1.5px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center}
+.done h2{font-size:32px;margin:0 0 8px;letter-spacing:-.02em}
+@media(max-width:600px){.scale{gap:6px}.scale button{min-height:72px;padding:10px 4px}.scale button span{display:none}.hint{display:none}.side{align-items:start}}
+</style>
+
+<div class="band"><div class="wrap">
+  <header>
+    <div>
+      <h1 data-t="title"></h1>
+      <p class="sub" data-t="sub"></p>
+    </div>
+    <div class="side">
+      <div class="lang" role="group" aria-label="Language">
+        <button data-lang="zh">中文</button><button data-lang="en">EN</button>
+      </div>
+      <div class="prog" id="prog"><b id="rated">0</b> <span id="ofTotal"></span></div>
+    </div>
+  </header>
+  <div class="bar"><i id="barfill"></i></div>
+
+  <div id="loading" class="empty" data-t="loading"></div>
+  <div id="empty" class="empty" data-t="empty" hidden></div>
+
+  <section id="card" class="card" hidden aria-live="polite">
+    <div class="meta"><span id="num"></span><span><span data-t="target"></span> <b id="target"></b></span></div>
+    <p class="zh" id="zh" lang="zh-Hans"></p>
+    <p class="en" id="en" lang="en"></p>
+    <label class="note"><span data-t="note"></span><input id="note" type="text" lang="zh-Hans" autocomplete="off"></label>
+    <div class="scale" id="scale">
+      <button data-s="1"><b>1</b><span data-t="s1"></span></button>
+      <button data-s="2"><b>2</b><span data-t="s2"></span></button>
+      <button data-s="3"><b>3</b><span data-t="s3"></span></button>
+      <button data-s="4"><b>4</b><span data-t="s4"></span></button>
+      <button data-s="5"><b>5</b><span data-t="s5"></span></button>
+    </div>
+    <div class="nav">
+      <button id="prev" data-t="prev"></button>
+      <span class="hint" data-t="hint"></span>
+      <button id="next" data-t="next"></button>
+    </div>
+    <div class="status" id="status"></div>
+  </section>
+
+  <section id="done" class="card done" hidden>
+    <h2 data-t="doneTitle"></h2>
+    <p data-t="doneText"></p>
+    <div class="nav"><button id="back" data-t="back"></button></div>
+  </section>
+</div></div>
+
+<script>
+{
+const T = {
+  zh: {
+    title: "这些句子自然吗？",
+    sub: "这些是为中文学习者自动生成的练习句。请只凭母语者的语感给中文打分。简短的句子也可以得 5 分。",
+    loading: "正在加载句子…", slow: "还在加载…暂时连不上。", failed: "句子加载失败。", noView: "此页面在这里无法加载句子。",
+    empty: "还没有句子。",
+    target: "目标词：", note: "更自然的说法（可选）",
+    s1: "不通或没有意义", s2: "别扭或有语病", s3: "能懂，但中国人不这么说", s4: "自然，只是有点平淡或书面", s5: "母语者就会这么说",
+    prev: "‹ 上一句", next: "下一个未评 ›", hint: "按 1–5 打分，← → 切换",
+    num: (i, n) => `第 ${i} / ${n} 句`, of: n => `/ ${n} 已评`,
+    saved: "已保存。", saveFail: "保存失败，请再试一次。", readOnly: "你可以看这些句子，但没有打分权限。请让分享者给你“参与者”（Contributor）权限。",
+    doneTitle: "全部完成，谢谢你！", doneText: "你的评分已经保存。想修改的话，可以用“上一句”回去改。", back: "‹ 回到最后一句"
+  },
+  en: {
+    title: "How natural is each sentence?",
+    sub: "These practice sentences were generated for learners of Chinese. Rate only how natural the Chinese sounds to a native speaker. Short and simple can still be a 5.",
+    loading: "Loading the sentences…", slow: "Still loading… the sentences can't be reached yet.", failed: "The sentences couldn't be loaded.", noView: "The sentences can't be loaded in this view.",
+    empty: "No sentences yet.",
+    target: "Target word:", note: "A more natural way to say it (optional)",
+    s1: "Broken or nonsense", s2: "Awkward or ungrammatical", s3: "Understandable, not how people say it", s4: "Natural, a bit plain or bookish", s5: "A native speaker would say this",
+    prev: "‹ Previous", next: "Next unrated ›", hint: "Keys 1–5 to rate, ← → to move",
+    num: (i, n) => `Sentence ${i} of ${n}`, of: n => `/ ${n} rated`,
+    saved: "Saved.", saveFail: "Couldn't save that rating. Try again.", readOnly: "You can view these sentences but not rate them. Ask the person who shared it for Contributor access.",
+    doneTitle: "All rated. Thank you!", doneText: "Your ratings are saved. Use Previous to go back and change any of them.", back: "‹ Back to the last sentence"
+  }
+};
+const $ = id => document.getElementById(id);
+let lang = "en";
+try { lang = localStorage.getItem("lang") || ((navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en"); } catch { lang = (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en"; }
+let sentences = [], ratings = {}, idx = 0, showDone = false, db = null, me = null, readOnly = false, loadMsg = "loading", statusKey = "";
+
+function applyLang() {
+  document.documentElement.lang = lang === "zh" ? "zh-Hans" : "en";
+  for (const el of document.querySelectorAll("[data-t]")) el.textContent = T[lang][el.dataset.t];
+  for (const b of document.querySelectorAll("[data-lang]")) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+  $("loading").textContent = T[lang][loadMsg];
+  render();
+}
+
+function render() {
+  const t = T[lang], total = sentences.length, rated = sentences.filter(s => ratings[s.id]).length;
+  $("rated").textContent = rated;
+  $("ofTotal").textContent = t.of(total);
+  $("barfill").style.width = total ? (100 * rated / total) + "%" : "0";
+  $("status").textContent = statusKey ? t[statusKey] : "";
+  if (!db || !me) return;
+  $("loading").hidden = true;
+  $("empty").hidden = total > 0;
+  $("card").hidden = !total || showDone;
+  $("done").hidden = !(total && showDone);
+  if (!total || showDone) return;
+  const s = sentences[idx];
+  $("num").textContent = t.num(idx + 1, total);
+  $("target").textContent = s.target;
+  const zh = $("zh"); zh.textContent = "";
+  const at = s.target ? s.chinese.indexOf(s.target) : -1;
+  if (at >= 0) {
+    zh.append(s.chinese.slice(0, at));
+    const m = document.createElement("mark"); m.textContent = s.target; zh.append(m);
+    zh.append(s.chinese.slice(at + s.target.length));
+  } else zh.textContent = s.chinese;
+  $("en").textContent = s.english;
+  const mine = ratings[s.id];
+  const note = $("note");
+  if (document.activeElement !== note || note.dataset.for !== s.id) { note.value = mine?.note || ""; note.dataset.for = s.id; }
+  note.disabled = readOnly;
+  for (const b of $("scale").children) {
+    b.setAttribute("aria-pressed", String(Number(b.dataset.s) === mine?.score));
+    b.disabled = readOnly;
+  }
+  $("prev").disabled = idx === 0;
+}
+
+function nextUnrated(from) {
+  for (let k = 1; k <= sentences.length; k++) {
+    const j = (from + k) % sentences.length;
+    if (!ratings[sentences[j].id]) return j;
+  }
+  return -1;
+}
+
+function go(j) { if (j === -1) showDone = true; else idx = j; statusKey = ""; render(); }
+
+async function save(s, score, note) {
+  const before = ratings[s.id];
+  ratings[s.id] = { score, note };
+  render();
+  try {
+    await db.doc(`ratings/${me}/scores/${s.id}`).set({ score, note, rated_at: new Date().toISOString() });
+    statusKey = "saved"; render();
+    return true;
+  } catch (e) {
+    if (before) ratings[s.id] = before; else delete ratings[s.id];
+    if (e?.code === "invalid_argument" || e?.code === "not_granted") readOnly = true;
+    statusKey = readOnly ? "readOnly" : "saveFail";
+    render();
+    return false;
+  }
+}
+
+async function rate(score) {
+  if (readOnly || !sentences.length || showDone) return;
+  const s = sentences[idx], note = $("note").value.trim();
+  const before = ratings[s.id];
+  if (before?.score === score && (before.note || "") === note) return;
+  if (await save(s, score, note) && !before) setTimeout(() => go(nextUnrated(idx)), 250);
+}
+
+$("note").addEventListener("change", () => {
+  const s = sentences[idx], r = s && ratings[s.id], note = $("note").value.trim();
+  if (r && (r.note || "") !== note) save(s, r.score, note);
+});
+$("note").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
+$("scale").addEventListener("click", e => { const b = e.target.closest("button"); if (b) rate(Number(b.dataset.s)); });
+$("prev").addEventListener("click", () => { if (idx > 0) go(idx - 1); });
+$("next").addEventListener("click", () => go(nextUnrated(idx)));
+$("back").addEventListener("click", () => { showDone = false; go(sentences.length - 1); });
+for (const b of document.querySelectorAll("[data-lang]")) b.addEventListener("click", () => {
+  lang = b.dataset.lang;
+  try { localStorage.setItem("lang", lang); } catch {}
+  applyLang();
+});
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input,textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/^[1-5]$/.test(e.key)) rate(Number(e.key));
+  else if (e.key === "ArrowLeft" && idx > 0 && !showDone) go(idx - 1);
+  else if (e.key === "ArrowRight" && !showDone && idx < sentences.length - 1) go(idx + 1);
+});
+
+async function start() {
+  const [dbNs, user] = await Promise.all([window.claude?.use?.("db"), window.claude?.use?.("user")]);
+  db = dbNs;
+  me = user ? await user.id() : null;
+  if (!db || !me) { loadMsg = "noView"; db = null; applyLang(); return; }
+  if ((await user.can?.("data.write")) === false) readOnly = true;
+  const timer = setTimeout(() => { loadMsg = "slow"; $("loading").textContent = T[lang].slow; }, 10000);
+  let first = true, gotRatings = false;
+  const pickStart = () => {
+    if (first && sentences.length && gotRatings) { first = false; const j = nextUnrated(-1); if (j === -1) showDone = true; else idx = j; }
+  };
+  db.collection("sentences").orderBy("n").onSnapshot(snap => {
+    if (!snap.metadata.fromCache) clearTimeout(timer);
+    sentences = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    pickStart(); render();
+  }, () => { clearTimeout(timer); loadMsg = "failed"; $("loading").textContent = T[lang].failed; });
+  db.collection(`ratings/${me}/scores`).onSnapshot(snap => {
+    ratings = {};
+    for (const d of snap.docs) ratings[d.id] = d.data();
+    gotRatings = true; pickStart(); render();
+  }, () => { gotRatings = true; pickStart(); render(); });
+}
+applyLang();
+start();
+}
+</script>

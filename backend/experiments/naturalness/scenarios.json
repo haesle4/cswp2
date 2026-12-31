@@ -1,0 +1,902 @@
+[
+ {
+  "id": "n50-01",
+  "known_size": 50,
+  "level": 1,
+  "target": {
+   "word": "用",
+   "pinyin": "yòng",
+   "meaning": "to use; to employ; to have to",
+   "level": 1
+  },
+  "spec": {
+   "pattern_id": "mei",
+   "topic": "the past",
+   "sentence_type": "a question with a question word",
+   "time_frame": "something that already happened",
+   "subject": "他们"
+  }
+ },
+ {
+  "id": "n50-02",
+  "known_size": 50,
+  "level": 1,
+  "target": {
+   "word": "喜欢",
+   "pinyin": "xǐ huan",
+   "meaning": "to like; to be fond of",
+   "level": 1
+  },
+  "spec": {
+   "pattern_id": "verb_redup",
+   "topic": "travel",
+   "sentence_type": "a suggestion or request",
+   "time_frame": "something happening right now",
+   "subject": "他"
+  }
+ },
+ {
+  "id": "n50-03",
+  "known_size": 50,
+  "level": 1,
+  "target": {
+   "word": "时候",
+   "pinyin": "shí hou",
+   "meaning": "time; length of time; moment",
+   "level": 1
+  },
+  "spec": {
+   "pattern_id": "zai_place",
+   "topic": "music and films",
+   "sentence_type": "a negative statement",
+   "time_frame": "a plan or something in the future",
+   "subject": "她"
+  }
+ },
+ {
+  "id": "n50-04",
+  "known_size": 50,
+  "level": 1,
+  "target": {
+   "word": "车",
+   "pinyin": "chē",
+   "meaning": "car; vehicle; machine",
+   "level": 1
+  },
+  "spec": {
+   "pattern_id": "le_done",
+   "topic": "transport",
+   "sentence_type": "a yes/no question",
+   "time_frame": "a habit or routine",
+   "subject": "他们"
+  }
+ },
+ {
+  "id": "n50-05",
+  "known_size": 50,
+  "level": 1,
+  "target": {
+   "word": "年",
+   "pinyin": "nián",
+   "meaning": "grain; harvest (old)",
+   "level": 1
+  },
+  "spec": {
+   "pattern_id": "time_first",
+   "topic": "birthdays",
+   "sentence_type": "an exclamation",
+   "time_frame": "something happening right now",
+   "subject": "他们"
+  }
+ },
+ {
+  "id": "n50-06",
+  "known_size": 50,
+  "level": 1,
+  "target": {
+   "word": "水",
+   "pinyin": "shuǐ",
+   "meaning": "water; river; liquid",
+   "level": 1
+  },
+  "spec": {
+   "pattern_id": "shi",
+   "topic": "feelings",
+   "sentence_type": "a statement",
+   "time_frame": "a plan or something in the future",
+   "subject": "你"
+  }
+ },
+ {
+  "id": "n50-07",
+  "known_size": 50,
+  "level": 1,
+  "target": {
+   "word": "觉得",
+   "pinyin": "jué de",
+   "meaning": "to think that ...; to feel that ...; to feel (uncomfortable etc)",
+   "level": 1
+  },
+  "spec": {
+   "pattern_id": "you",
+   "topic": "work and jobs",
+   "sentence_type": "a question with a question word",
+   "time_frame": "a habit or routine",
+   "subject": "我"
+  }
+ },
+ {
+  "id": "n50-08",
+  "known_size": 50,
+  "level": 1,
+  "target": {
+   "word": "一些",
+   "pinyin": "yī xiē",
+   "meaning": "some; a few; a little",
+   "level": 1
+  },
+  "spec": {
+   "pattern_id": "modal_hui",
+   "topic": "phones and computers",
+   "sentence_type": "a suggestion or request",
+   "time_frame": "something that already happened",
+   "subject": "她"
+  }
+ },
+ {
+  "id": "n50-09",
+  "known_size": 50,
+  "level": 1,
+  "target": {
+   "word": "孩子",
+   "pinyin": "hái zi",
+   "meaning": "child",
+   "level": 1
+  },
+  "spec": {
+   "pattern_id": "ye_dou",
+   "topic": "books and reading",
+   "sentence_type": "an exclamation",
+   "time_frame": "something that already happened",
+   "subject": "我们"
+  }
+ },
+ {
+  "id": "n50-10",
+  "known_size": 50,
+  "level": 1,
+  "target": {
+   "word": "工作",
+   "pinyin": "gōng zuò",
+   "meaning": "to work; (of a machine) to operate; job",
+   "level": 1
+  },
+  "spec": {
+   "pattern_id": "q_shenme",
+   "topic": "the city",
+   "sentence_type": "a negative statement",
+   "time_frame": "a plan or something in the future",
+   "subject": "她"
+  }
+ },
+ {
+  "id": "n150-01",
+  "known_size": 150,
+  "level": 1,
+  "target": {
+   "word": "书",
+   "pinyin": "shū",
+   "meaning": "book; letter; document",
+   "level": 1
+  },
+  "spec": {
+   "pattern_id": "ba_suggest",
+   "topic": "the doctor",
+   "sentence_type": "a question with a question word",
+   "time_frame": "something that already happened",
+   "subject": "你"
+  }
+ },
+ {
+  "id": "n150-02",
+  "known_size": 150,
+  "level": 1,
+  "target": {
+   "word": "男人",
+   "pinyin": "nán rén",
+   "meaning": "a man; a male; men",
+   "level": 1
+  },
+  "spec": {
+   "pattern_id": "you",
+   "topic": "the home",
+   "sentence_type": "a statement",
+   "time_frame": "a habit or routine",
+   "subject": "他"
+  }
+ },
+ {
+  "id": "n150-03",
+  "known_size": 150,
+  "level": 1,
+  "target": {
+   "word": "日",
+   "pinyin": "rì",
+   "meaning": "sun; day; date, day of the month",
+   "level": 1
+  },
+  "spec": {
+   "pattern_id": "ma",
+   "topic": "dreams and hopes",
+   "sentence_type": "an exclamation",
+   "time_frame": "a plan or something in the future",
+   "subject": "他"
+  }
+ },
+ {
+  "id": "n150-04",
+  "known_size": 150,
+  "level": 1,
+  "target": {
+   "word": "回家",
+   "pinyin": "huí jiā",
+   "meaning": "to return home",
+   "level": 1
+  },
+  "spec": {
+   "pattern_id": "cong_dao",
+   "topic": "restaurants",
+   "sentence_type": "a yes/no question",
+   "time_frame": "something happening right now",
+   "subject": "她"
+  }
+ },
+ {
+  "id": "n150-05",
+  "known_size": 150,
+  "level": 1,
+  "target": {
+   "word": "爸爸",
+   "pinyin": "bà ba",
+   "meaning": "(coll.) father; dad",
+   "level": 1
+  },
+  "spec": {
+   "pattern_id": "modal_neng",
+   "topic": "the city",
+   "sentence_type": "a negative statement",
+   "time_frame": "a plan or something in the future",
+   "subject": "爸爸"
+  }
+ },
+ {
+  "id": "n150-06",
+  "known_size": 150,
+  "level": 1,
+  "target": {
+   "word": "白",
+   "pinyin": "bái",
+   "meaning": "white; snowy; pure",
+   "level": 1
+  },
+  "spec": {
+   "pattern_id": "gei_prep",
+   "topic": "the past",
+   "sentence_type": "a suggestion or request",
+   "time_frame": "something happening right now",
+   "subject": "你"
+  }
+ },
+ {
+  "id": "n150-07",
+  "known_size": 150,
+  "level": 1,
+  "target": {
+   "word": "第二",
+   "pinyin": "dì èr",
+   "meaning": "second; number two; next",
+   "level": 1
+  },
+  "spec": {
+   "pattern_id": "tai_le",
+   "topic": "shopping and money",
+   "sentence_type": "a yes/no question",
+   "time_frame": "something that already happened",
+   "subject": "你"
+  }
+ },
+ {
+  "id": "n150-08",
+  "known_size": 150,
+  "level": 1,
+  "target": {
+   "word": "四",
+   "pinyin": "sì",
+   "meaning": "four; 4",
+   "level": 1
+  },
+  "spec": {
+   "pattern_id": "mei",
+   "topic": "work and jobs",
+   "sentence_type": "a negative statement",
+   "time_frame": "a habit or routine",
+   "subject": "他们"
+  }
+ },
+ {
+  "id": "n150-09",
+  "known_size": 150,
+  "level": 1,
+  "target": {
+   "word": "明天",
+   "pinyin": "míng tiān",
+   "meaning": "tomorrow",
+   "level": 1
+  },
+  "spec": {
+   "pattern_id": "de_poss",
+   "topic": "time and daily routine",
+   "sentence_type": "a suggestion or request",
+   "time_frame": "a plan or something in the future",
+   "subject": "我"
+  }
+ },
+ {
+  "id": "n150-10",
+  "known_size": 150,
+  "level": 1,
+  "target": {
+   "word": "名字",
+   "pinyin": "míng zi",
+   "meaning": "name (of a person or thing)",
+   "level": 1
+  },
+  "spec": {
+   "pattern_id": "q_ji",
+   "topic": "school and studying",
+   "sentence_type": "an exclamation",
+   "time_frame": "something that already happened",
+   "subject": "她"
+  }
+ },
+ {
+  "id": "n500-01",
+  "known_size": 500,
+  "level": 1,
+  "target": {
+   "word": "安全",
+   "pinyin": "ān quán",
+   "meaning": "safe; secure; safety; security",
+   "level": 2
+  },
+  "spec": {
+   "pattern_id": "gei_prep",
+   "topic": "time and daily routine",
+   "sentence_type": "an exclamation",
+   "time_frame": "something happening right now",
+   "subject": "老师"
+  }
+ },
+ {
+  "id": "n500-02",
+  "known_size": 500,
+  "level": 1,
+  "target": {
+   "word": "为",
+   "pinyin": "wéi",
+   "meaning": "as (in the capacity of); to take sth as; to act as",
+   "level": 2
+  },
+  "spec": {
+   "pattern_id": "yiqi",
+   "topic": "nature and animals",
+   "sentence_type": "a suggestion or request",
+   "time_frame": "a plan or something in the future",
+   "subject": "我"
+  }
+ },
+ {
+  "id": "n500-03",
+  "known_size": 500,
+  "level": 1,
+  "target": {
+   "word": "相信",
+   "pinyin": "xiāng xìn",
+   "meaning": "to be convinced (that sth is true); to believe; to accept sth as true",
+   "level": 2
+  },
+  "spec": {
+   "pattern_id": "ne",
+   "topic": "weather and seasons",
+   "sentence_type": "a yes/no question",
+   "time_frame": "something that already happened",
+   "subject": "我们"
+  }
+ },
+ {
+  "id": "n500-04",
+  "known_size": 500,
+  "level": 1,
+  "target": {
+   "word": "一下儿",
+   "pinyin": "yī xià r",
+   "meaning": "one time; once; all of sudden",
+   "level": 1
+  },
+  "spec": {
+   "pattern_id": "ma",
+   "topic": "feelings",
+   "sentence_type": "a statement",
+   "time_frame": "a habit or routine",
+   "subject": "老师"
+  }
+ },
+ {
+  "id": "n500-05",
+  "known_size": 500,
+  "level": 1,
+  "target": {
+   "word": "全",
+   "pinyin": "quán",
+   "meaning": "all; whole; entire",
+   "level": 2
+  },
+  "spec": {
+   "pattern_id": "bu",
+   "topic": "work and jobs",
+   "sentence_type": "a question with a question word",
+   "time_frame": "a plan or something in the future",
+   "subject": "我"
+  }
+ },
+ {
+  "id": "n500-06",
+  "known_size": 500,
+  "level": 1,
+  "target": {
+   "word": "面条儿",
+   "pinyin": "miàn tiáo r",
+   "meaning": "noodles",
+   "level": 1
+  },
+  "spec": {
+   "pattern_id": "time_first",
+   "topic": "travel",
+   "sentence_type": "a negative statement",
+   "time_frame": "something happening right now",
+   "subject": "妈妈"
+  }
+ },
+ {
+  "id": "n500-07",
+  "known_size": 500,
+  "level": 1,
+  "target": {
+   "word": "完全",
+   "pinyin": "wán quán",
+   "meaning": "complete; whole; totally; entirely",
+   "level": 2
+  },
+  "spec": {
+   "pattern_id": "modal_yao",
+   "topic": "music and films",
+   "sentence_type": "a statement",
+   "time_frame": "a habit or routine",
+   "subject": "弟弟"
+  }
+ },
+ {
+  "id": "n500-08",
+  "known_size": 500,
+  "level": 1,
+  "target": {
+   "word": "然后",
+   "pinyin": "rán hòu",
+   "meaning": "then; after that; afterwards",
+   "level": 2
+  },
+  "spec": {
+   "pattern_id": "cong_dao",
+   "topic": "books and reading",
+   "sentence_type": "an exclamation",
+   "time_frame": "something that already happened",
+   "subject": "我朋友"
+  }
+ },
+ {
+  "id": "n500-09",
+  "known_size": 500,
+  "level": 1,
+  "target": {
+   "word": "道",
+   "pinyin": "dào",
+   "meaning": "road; path; principle",
+   "level": 2
+  },
+  "spec": {
+   "pattern_id": "modal_neng",
+   "topic": "dreams and hopes",
+   "sentence_type": "a negative statement",
+   "time_frame": "a plan or something in the future",
+   "subject": "爸爸"
+  }
+ },
+ {
+  "id": "n500-10",
+  "known_size": 500,
+  "level": 1,
+  "target": {
+   "word": "认为",
+   "pinyin": "rèn wéi",
+   "meaning": "to believe; to think; to consider; to feel",
+   "level": 2
+  },
+  "spec": {
+   "pattern_id": "ba_suggest",
+   "topic": "the home",
+   "sentence_type": "a suggestion or request",
+   "time_frame": "something happening right now",
+   "subject": "弟弟"
+  }
+ },
+ {
+  "id": "n1250-01",
+  "known_size": 1250,
+  "level": 2,
+  "target": {
+   "word": "台",
+   "pinyin": "tái",
+   "meaning": "platform; stage; terrace",
+   "level": 3
+  },
+  "spec": {
+   "pattern_id": "ye_dou",
+   "topic": "dreams and hopes",
+   "sentence_type": "an exclamation",
+   "time_frame": "a habit or routine",
+   "subject": "你"
+  }
+ },
+ {
+  "id": "n1250-02",
+  "known_size": 1250,
+  "level": 2,
+  "target": {
+   "word": "笑话儿",
+   "pinyin": "xiàohuar5",
+   "meaning": "Joke",
+   "level": 2
+  },
+  "spec": {
+   "pattern_id": "bi",
+   "topic": "transport",
+   "sentence_type": "a suggestion or request",
+   "time_frame": "something that already happened",
+   "subject": "我"
+  }
+ },
+ {
+  "id": "n1250-03",
+  "known_size": 1250,
+  "level": 2,
+  "target": {
+   "word": "有一点儿",
+   "pinyin": "yǒu yī diǎn r",
+   "meaning": "a bit; a little",
+   "level": 2
+  },
+  "spec": {
+   "pattern_id": "xian_zai",
+   "topic": "school and studying",
+   "sentence_type": "a negative statement",
+   "time_frame": "a plan or something in the future",
+   "subject": "你"
+  }
+ },
+ {
+  "id": "n1250-04",
+  "known_size": 1250,
+  "level": 2,
+  "target": {
+   "word": "任务",
+   "pinyin": "rèn wu",
+   "meaning": "mission; assignment; task; duty; role",
+   "level": 3
+  },
+  "spec": {
+   "pattern_id": "ba_suggest",
+   "topic": "food and cooking",
+   "sentence_type": "a question with a question word",
+   "time_frame": "something happening right now",
+   "subject": "他们"
+  }
+ },
+ {
+  "id": "n1250-05",
+  "known_size": 1250,
+  "level": 2,
+  "target": {
+   "word": "下周",
+   "pinyin": "xià zhōu",
+   "meaning": "next week",
+   "level": 2
+  },
+  "spec": {
+   "pattern_id": "hen_adj",
+   "topic": "weather and seasons",
+   "sentence_type": "a yes/no question",
+   "time_frame": "something happening right now",
+   "subject": "我"
+  }
+ },
+ {
+  "id": "n1250-06",
+  "known_size": 1250,
+  "level": 2,
+  "target": {
+   "word": "内",
+   "pinyin": "nèi",
+   "meaning": "inside; inner; internal",
+   "level": 3
+  },
+  "spec": {
+   "pattern_id": "rang",
+   "topic": "learning Chinese",
+   "sentence_type": "a statement",
+   "time_frame": "a plan or something in the future",
+   "subject": "弟弟"
+  }
+ },
+ {
+  "id": "n1250-07",
+  "known_size": 1250,
+  "level": 2,
+  "target": {
+   "word": "开始",
+   "pinyin": "kāi shǐ",
+   "meaning": "to begin; beginning; to start",
+   "level": 3
+  },
+  "spec": {
+   "pattern_id": "guo",
+   "topic": "birthdays",
+   "sentence_type": "a suggestion or request",
+   "time_frame": "a habit or routine",
+   "subject": "弟弟"
+  }
+ },
+ {
+  "id": "n1250-08",
+  "known_size": 1250,
+  "level": 2,
+  "target": {
+   "word": "为了",
+   "pinyin": "wèi le",
+   "meaning": "for; for the purpose of; in order to",
+   "level": 3
+  },
+  "spec": {
+   "pattern_id": "modal_hui",
+   "topic": "clothes",
+   "sentence_type": "a negative statement",
+   "time_frame": "something that already happened",
+   "subject": "老师"
+  }
+ },
+ {
+  "id": "n1250-09",
+  "known_size": 1250,
+  "level": 2,
+  "target": {
+   "word": "部",
+   "pinyin": "bù",
+   "meaning": "ministry; department; section",
+   "level": 3
+  },
+  "spec": {
+   "pattern_id": "cong_dao",
+   "topic": "work and jobs",
+   "sentence_type": "a statement",
+   "time_frame": "a plan or something in the future",
+   "subject": "妈妈"
+  }
+ },
+ {
+  "id": "n1250-10",
+  "known_size": 1250,
+  "level": 2,
+  "target": {
+   "word": "挺好",
+   "pinyin": "tǐng hǎo",
+   "meaning": "very good",
+   "level": 2
+  },
+  "spec": {
+   "pattern_id": "verb_redup",
+   "topic": "nature and animals",
+   "sentence_type": "a question with a question word",
+   "time_frame": "something happening right now",
+   "subject": "她"
+  }
+ },
+ {
+  "id": "n2200-01",
+  "known_size": 2200,
+  "level": 3,
+  "target": {
+   "word": "对于",
+   "pinyin": "duì yú",
+   "meaning": "regarding; as far as (sth) is concerned; with regard to",
+   "level": 4
+  },
+  "spec": {
+   "pattern_id": "q_shenme",
+   "topic": "work and jobs",
+   "sentence_type": "a yes/no question",
+   "time_frame": "a plan or something in the future",
+   "subject": "弟弟"
+  }
+ },
+ {
+  "id": "n2200-02",
+  "known_size": 2200,
+  "level": 3,
+  "target": {
+   "word": "加入",
+   "pinyin": "jiā rù",
+   "meaning": "to become a member; to join; to mix into",
+   "level": 4
+  },
+  "spec": {
+   "pattern_id": "yibian",
+   "topic": "holidays and festivals",
+   "sentence_type": "a negative statement",
+   "time_frame": "something that already happened",
+   "subject": "妈妈"
+  }
+ },
+ {
+  "id": "n2200-03",
+  "known_size": 2200,
+  "level": 3,
+  "target": {
+   "word": "些",
+   "pinyin": "xiē",
+   "meaning": "classifier indicating a small amount or small number greater than 1: some, a few, several",
+   "level": 4
+  },
+  "spec": {
+   "pattern_id": "haishi",
+   "topic": "hobbies",
+   "sentence_type": "an exclamation",
+   "time_frame": "a habit or routine",
+   "subject": "弟弟"
+  }
+ },
+ {
+  "id": "n2200-04",
+  "known_size": 2200,
+  "level": 3,
+  "target": {
+   "word": "之后",
+   "pinyin": "zhī hòu",
+   "meaning": "after; behind; (at the beginning of a sentence) afterwards; since then",
+   "level": 4
+  },
+  "spec": {
+   "pattern_id": "yinwei_suoyi",
+   "topic": "books and reading",
+   "sentence_type": "a suggestion or request",
+   "time_frame": "something happening right now",
+   "subject": "我朋友"
+  }
+ },
+ {
+  "id": "n2200-05",
+  "known_size": 2200,
+  "level": 3,
+  "target": {
+   "word": "以及",
+   "pinyin": "yǐ jí",
+   "meaning": "as well as; too; and",
+   "level": 4
+  },
+  "spec": {
+   "pattern_id": "yi_jiu",
+   "topic": "directions and places",
+   "sentence_type": "a statement",
+   "time_frame": "a habit or routine",
+   "subject": "老师"
+  }
+ },
+ {
+  "id": "n2200-06",
+  "known_size": 2200,
+  "level": 3,
+  "target": {
+   "word": "考虑",
+   "pinyin": "kǎo lǜ",
+   "meaning": "to think over; to consider; consideration",
+   "level": 4
+  },
+  "spec": {
+   "pattern_id": "you_you",
+   "topic": "dreams and hopes",
+   "sentence_type": "a question with a question word",
+   "time_frame": "something happening right now",
+   "subject": "我朋友"
+  }
+ },
+ {
+  "id": "n2200-07",
+  "known_size": 2200,
+  "level": 3,
+  "target": {
+   "word": "附近",
+   "pinyin": "fù jìn",
+   "meaning": "nearby; neighboring; (in the) vicinity (of); neighborhood",
+   "level": 4
+  },
+  "spec": {
+   "pattern_id": "yuelaiyue",
+   "topic": "birthdays",
+   "sentence_type": "a statement",
+   "time_frame": "a plan or something in the future",
+   "subject": "同学"
+  }
+ },
+ {
+  "id": "n2200-08",
+  "known_size": 2200,
+  "level": 3,
+  "target": {
+   "word": "自",
+   "pinyin": "zì",
+   "meaning": "self; oneself; from",
+   "level": 4
+  },
+  "spec": {
+   "pattern_id": "chule_yiwai",
+   "topic": "weather and seasons",
+   "sentence_type": "a suggestion or request",
+   "time_frame": "something that already happened",
+   "subject": "姐姐"
+  }
+ },
+ {
+  "id": "n2200-09",
+  "known_size": 2200,
+  "level": 3,
+  "target": {
+   "word": "应",
+   "pinyin": "yīng",
+   "meaning": "to agree (to do sth); should; ought to",
+   "level": 4
+  },
+  "spec": {
+   "pattern_id": "measure",
+   "topic": "the doctor",
+   "sentence_type": "a yes/no question",
+   "time_frame": "a habit or routine",
+   "subject": "爸爸"
+  }
+ },
+ {
+  "id": "n2200-10",
+  "known_size": 2200,
+  "level": 3,
+  "target": {
+   "word": "之前",
+   "pinyin": "zhī qián",
+   "meaning": "before; prior to; ago",
+   "level": 4
+  },
+  "spec": {
+   "pattern_id": "zhiyao_jiu",
+   "topic": "nature and animals",
+   "sentence_type": "a negative statement",
+   "time_frame": "something happening right now",
+   "subject": "我朋友"
+  }
+ }
+]

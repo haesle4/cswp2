@@ -4,17 +4,25 @@
   "llm": {
     "provider": "ollama",
     "base_url": "http://localhost:11434",
-    "model": "qwen2.5",
+    "model": "qwen3:8b",
     "temperature": 0.8,
     "timeout_s": 90,
-    "num_ctx": 8192
+    "num_ctx": 8192,
+    "think": false
   },
   "generation": {
     "script": "Simplified",
     "max_retries": 3,
     "recent_window": 10,
     "min_known_words": 20,
-    "sentences_from_level": 2
+    "sentences_from_level": 2,
+    "max_unseen_chars": 0,
+    "vocab_scope": "level",
+    "naturalness": "off",
+    "naturalness_min_score": 4
+  },
+  "variation": {
+    "dimensions": []
   },
   "srs": {
     "desired_retention": 0.9,

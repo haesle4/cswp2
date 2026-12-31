@@ -95,10 +95,16 @@ class DailyPlanner:
         v = self.vocab.get(card.word) or VocabWord(word=card.word, level=card.level, freq=0)
         return Target(vocab=v, card=card, is_new=False, reason=reason)
 
-    def known_words(self) -> list[str]:
+    def known_words(self, scope: str = "started", now: Optional[datetime] = None) -> list[str]:
         """Words a sentence may use: every word below the start level (taken as already known, never
-        scheduled) plus the words actually started, in study order. Follows the current start level."""
-        assumed = [w.word for w in self.vocab.words_below(self.settings.get_settings().start_level)]
+        scheduled) plus the words actually started, in study order. Follows the current start level.
+        scope="level" also allows every word at or below the highest level reached."""
+        below = self.settings.get_settings().start_level
+        if scope == "level":
+            below = max(below, self.today(now).level_reached + 1)
+        elif scope != "started":
+            raise ValueError(f"Unknown vocab scope {scope!r}; use started or level")
+        assumed = [w.word for w in self.vocab.words_below(below)]
         return list(dict.fromkeys(assumed + self.started_words()))
 
     def started_words(self) -> list[str]:

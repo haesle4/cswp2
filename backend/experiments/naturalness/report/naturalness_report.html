@@ -1,0 +1,253 @@
+<title>Sentence naturalness experiment</title>
+<meta name="claude:search" content="An experiment report on how natural machine-generated Chinese practice sentences are, comparing three local language models and eleven prompt settings on fifty fixed scenarios, judged 1 to 5 for naturalness. Charts show the share of usable sentences per setting and per learner stage, the effect of each setting change with confidence intervals, hardest target words and example sentences. Reads like a newspaper graphics-desk research brief.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600&family=Noto+Serif+SC:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research brief for the person deciding the app's generation settings
+   IDEA a newspaper graphics-desk page: finding as headline, one big dot chart, ruled figures
+   PICTURE a dot plot of usable-sentence rate for every setting, one dot per model, the winning row marked
+   COLOUR white ground, black ink; blue = qwen3:8b (lead), orange = qwen2.5:7b (today), aqua = qwen2.5:14b
+   TYPE Sofia Sans Condensed 800 headlines + Instrument Sans text; Noto Serif SC for example sentences
+   LAYOUT laptop: headline across, figure row, then dot plot full width with stage chart beside forest plot; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#191919,#efefef);--mut:light-dark(#666666,#9c9c9c);--grid:light-dark(#e7e7e7,#303030);--axis:light-dark(#c2c2c2,#474747);--soft:light-dark(#f6f6f4,#1d1d1d);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--good:light-dark(#006c10,#53c556);--bad:light-dark(#c7302f,#eb6263)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,54px);max-width:22ch}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:8px}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lede{font-size:18px;color:var(--mut);margin-top:14px;max-width:75ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:0;margin-top:28px;border-top:2px solid var(--ink)}
+.fg{padding:14px 16px 14px 0;border-bottom:1px solid var(--grid)}
+.fg .l{font-size:14px;color:var(--mut)}
+.fg .v{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:clamp(34px,4vw,46px);line-height:1.05;white-space:nowrap}
+.fg .v small{font-size:.5em;color:var(--mut);font-weight:700}
+.fg .d{font-size:14px;color:var(--good);font-weight:600}
+.sec{border-top:1px solid var(--grid)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut);margin:8px 0 14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.dp{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr);font-size:14px}
+.dp .lab{padding:6px 12px 6px 0;border-top:1px solid var(--grid);display:flex;align-items:center}
+.dp .trk{position:relative;border-top:1px solid var(--grid);min-height:34px}
+.dp .grp{grid-column:1/-1;font-weight:600;padding:14px 0 4px;color:var(--ink)}
+.dp .hot{background:color-mix(in srgb,var(--s1) 9%,transparent)}
+.dot{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid var(--bg);cursor:default}
+.dot::after{content:"";position:absolute;inset:-8px}
+.tick{position:absolute;top:0;bottom:0;width:1px;background:var(--grid)}
+.axis{position:relative;height:22px;font-size:13px;color:var(--mut)}
+.axis span{position:absolute;transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.fig{position:relative;height:300px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:13px "Instrument Sans",sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.fr{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr) 4.5em;font-size:14px;align-items:center}
+.fr>div{border-top:1px solid var(--grid);padding:6px 0;min-height:32px}
+.fr .bar{position:relative;height:32px}
+.fr .val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ci{position:absolute;top:50%;height:2px;background:var(--s1);margin-top:-1px}
+.mid{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--s1)}
+.zero{position:absolute;top:0;bottom:0;width:1px;background:var(--axis)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:right;padding:7px 10px;border-top:1px solid var(--grid);white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+thead th{color:var(--mut);font-weight:600;border-top:2px solid var(--ink)}
+tr.win td{background:color-mix(in srgb,var(--s1) 9%,transparent);font-weight:600}
+.words{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+.w{font-family:"Noto Serif SC","Songti SC",serif;font-size:20px;padding:4px 10px;border:1px solid var(--grid);border-radius:8px}
+.w small{font-family:"Instrument Sans",sans-serif;font-size:13px;color:var(--mut);margin-left:6px}
+.ex{border-top:1px solid var(--grid);padding:10px 0}
+.ex .zh{font-family:"Noto Serif SC","Songti SC",serif;font-size:21px}
+.ex .sc{font-weight:700;margin-right:8px;font-variant-numeric:tabular-nums}
+.ex .why{font-size:14px;color:var(--mut)}
+.rec{background:var(--soft);border-radius:12px;padding:clamp(18px,3vw,32px)}
+pre{background:var(--bg);border:1px solid var(--grid);border-radius:8px;padding:14px;font-size:13px;overflow-x:auto;line-height:1.5}
+ul{margin:0 0 12px;padding-left:20px;max-width:72ch}
+li{margin-bottom:6px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;max-width:260px;z-index:5}
+details summary{cursor:pointer;font-weight:600;padding:8px 0}
+.note{font-size:14px;color:var(--mut)}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.dp{grid-template-columns:minmax(7.5em,9em) minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 5px}.fr{grid-template-columns:minmax(6.5em,8em) minmax(0,1fr) 4em}}
+</style>
+
+<div class="band"><div class="wrap">
+  <h1>Switching to qwen3:8b with no variety requests takes usable sentences from 6% to 72%</h1>
+  <p class="lede">Three local models and 14 prompt settings, each run on the same 50 learner scenarios (1,800 sentences), with every sentence rated blind by Claude Opus 5.5. A sentence counts as <b>usable</b> if it was generated (no word-only fallback), rated 4 or 5 for naturalness, correctly translated, and uses the target word correctly.</p>
+  <div class="figs" id="figs"></div>
+</div></div>
+
+<div class="band sec"><div class="wrap">
+  <h2>Every model does best with fewer requests; qwen3:8b does best overall</h2>
+  <p>Usable share for each setting. Each row changes one thing from today's settings, except the last three, which stack the best changes on qwen3:8b.</p>
+  <div class="legend"><span><i style="background:var(--s1)"></i>qwen3:8b</span><span><i style="background:var(--s2)"></i>qwen2.5:7b (today's model)</span><span><i style="background:var(--s3)"></i>qwen2.5:14b</span></div>
+  <div class="dp" id="dots"></div>
+  <div class="dp"><div></div><div class="axis" id="dotAxis"></div></div>
+</div></div>
+
+<div class="band sec"><div class="wrap cols">
+  <div>
+    <h2>The gain holds at every learner stage</h2>
+    <p>Usable share by how many words the learner knows. The app only writes sentences from HSK 2 on (500+ words); earlier stages are shown for completeness.</p>
+    <div class="legend"><span><i style="background:var(--s1)"></i>Recommended</span><span><i style="background:var(--axis)"></i>qwen3:8b, today's requests</span><span><i style="background:var(--s2)"></i>Today</span></div>
+    <div class="fig" id="stage"></div>
+  </div>
+  <div>
+    <h2>Dropping variety requests is the one change that matters</h2>
+    <p>Change in usable share versus today's settings on qwen3:8b, same 50 scenarios, with 95% bootstrap intervals. Intervals that cross zero are not distinguishable from no effect.</p>
+    <div id="forest"></div>
+  </div>
+</div></div>
+
+<div class="band sec"><div class="wrap">
+  <h2>qwen3:8b is as fast as today's model and falls back far less</h2>
+  <p>With today's requests and with no variety requests. qwen2.5:14b writes good Chinese but often repeats the Chinese in the English field, which the checks reject, and it is 2–3× slower.</p>
+  <div class="scroll"><table id="models"></table></div>
+</div></div>
+
+<div class="band sec"><div class="wrap cols">
+  <div>
+    <h2>Function words stay hard</h2>
+    <p>Usable share per target word on qwen3:8b across all 14 settings. Words that need a clause around them (认为, 以及, 内, 应) or are rarely used alone (自, 日, 道) fail under every setting; concrete nouns and time words almost always work.</p>
+    <h3>Hardest</h3><div class="words" id="hard"></div>
+    <h3>Easiest</h3><div class="words" id="easy"></div>
+  </div>
+  <div>
+    <h2>What the sentences look like</h2>
+    <h3>Recommended setting, best and worst</h3><div id="exRec"></div>
+    <h3 style="margin-top:18px">Today's setting, worst</h3><div id="exToday"></div>
+  </div>
+</div></div>
+
+<div class="band sec"><div class="wrap">
+  <div class="rec">
+    <h2>Recommendation</h2>
+    <p>Switch the generator to qwen3:8b (thinking off), let sentences use every word up to the learner's HSK level, and drop the variety requests. The extra naturalness rate-and-retry step adds nothing on top (70% vs 72%) and costs time, so leave it off.</p>
+<pre>"llm":        { "model": "qwen3:8b", "think": false }
+"generation": { "vocab_scope": "level" }
+"variation":  { "dimensions": [] }</pre>
+    <h3>Trade-offs to know</h3>
+    <ul>
+      <li>Sentences get shorter: about 7.5 characters instead of 8.9 today. Simpler sentences mean a little less writing practice per card.</li>
+      <li>They do not get more repetitive here: only 16% share an opening with another sentence, versus 55% today (the subject request made many start with 弟弟 or 老师). In the app, the recent-sentences rule also keeps working.</li>
+      <li>A light version that keeps the time-frame and subject requests reached 50% usable: a middle ground if variety matters more than accuracy.</li>
+    </ul>
+    <h3>Next fixes this points to</h3>
+    <ul>
+      <li>Give function-word targets their own prompt with a usage example, or let them fall back to word-only.</li>
+      <li>Check that the target appears as a whole word (道 inside 知道 currently passes).</li>
+      <li>If trying qwen2.5:14b again, fix its habit of writing Chinese in the English field.</li>
+    </ul>
+  </div>
+</div></div>
+
+<div class="band sec"><div class="wrap">
+  <h2>How this was measured</h2>
+  <ul>
+    <li><b>Scenarios.</b> 50 frozen scenarios: 10 each at 50, 150, 500, 1,250 and 2,200 known words, each with a target word drawn from the learner's next 100 words and a full variety spec. Every model and setting ran exactly these.</li>
+    <li><b>Judge.</b> Claude Opus 5.5 rated each distinct sentence once, seeing only the target word, Chinese and English. <span id="cost"></span> No human check was run; the judge's reasons were spot-read and were specific and plausible.</li>
+    <li><b>Uncertainty.</b> Each setting is 50 sentences, so a usable share is about ±12 points (95%). Differences of a few points between settings are noise; the forest plot shows which are not. Each scenario ran once per setting.</li>
+    <li><b>Not measured.</b> Repetition across a real study session (the app passes recent sentences back to the model; scenarios here were independent), and learner outcomes.</li>
+  </ul>
+  <details><summary>All settings, all models</summary><div class="scroll"><table id="all"></table></div></details>
+</div></div>
+<div id="tip" hidden></div>
+
+<script>
+{
+const MODELS = [["qwen3:8b", "--s1"], ["qwen2.5:7b", "--s2"], ["qwen2.5:14b", "--s3"]];
+const NAMES = {baseline: "Today's settings", unseen_1: "Allow 1 unseen character", level_scope: "Any word up to HSK level",
+  no_variety: "No variety requests", no_pattern: "No grammar pattern", no_topic: "No topic", no_sentence_type: "No sentence type",
+  no_time_frame: "No time frame", no_subject: "No subject", natural_rate: "+ Naturalness rate-and-retry", natural_rewrite: "+ Naturalness rewrite",
+  combo_plain: "Recommended: HSK level + no variety", combo_plain_rate: "Recommended + rate-and-retry", combo_light: "HSK level + time frame & subject only"};
+const ORDER = ["baseline", "no_variety", "no_pattern", "no_topic", "no_sentence_type", "no_time_frame", "no_subject", "level_scope", "unseen_1", "natural_rate", "natural_rewrite", "combo_plain", "combo_plain_rate", "combo_light"];
+const GROUPS = {baseline: "Starting point", no_variety: "Fewer variety requests", level_scope: "Looser vocabulary rules", natural_rate: "Naturalness step after the rules", combo_plain: "Best changes combined (qwen3:8b)"};
+const pct = x => x == null ? "–" : Math.round(x * 100) + "%";
+const f1 = x => x == null ? "–" : x.toFixed(1);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const tip = document.getElementById("tip");
+function showTip(e, html) { tip.innerHTML = html; tip.hidden = false; const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8); tip.style.left = x + "px"; tip.style.top = (e.clientY + 14) + "px"; }
+document.addEventListener("pointerover", e => { const t = e.target.closest("[data-tip]"); if (t) showTip(e, t.dataset.tip); });
+document.addEventListener("pointermove", e => { const t = e.target.closest("[data-tip]"); if (t) showTip(e, t.dataset.tip); else tip.hidden = true; });
+
+fetch("data.json").then(r => r.json()).then(D => {
+  const C = {}; for (const c of D.conditions) C[c.model + "|" + c.variant] = c;
+  const today = C["qwen2.5:7b|baseline"], rec = C["qwen3:8b|combo_plain"];
+
+  document.getElementById("figs").innerHTML = [
+    ["Usable sentences", pct(rec.usable_rate), "from " + pct(today.usable_rate) + " today"],
+    ["Average naturalness", f1(rec.naturalness) + "<small> /5</small>", "from " + f1(today.naturalness)],
+    ["Fall back to word-only", pct(rec.fallback_rate), "from " + pct(today.fallback_rate)],
+    ["Seconds per sentence", f1(rec.seconds), "from " + f1(today.seconds) + " (this Mac)"],
+  ].map(([l, v, d]) => `<div class="fg"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
+
+  // dot plot
+  let h = "";
+  for (const v of ORDER) {
+    if (GROUPS[v]) h += `<div class="grp">${GROUPS[v]}</div>`;
+    const hot = v === "combo_plain" ? " hot" : "";
+    h += `<div class="lab${hot}">${NAMES[v]}</div><div class="trk${hot}">` + [0, .25, .5, .75, 1].map(t => `<span class="tick" style="left:${t * 100}%"></span>`).join("");
+    for (const [m, col] of MODELS) {
+      const c = C[m + "|" + v]; if (!c) continue;
+      const t = `${esc(m)} · ${esc(NAMES[v])}<br>Usable ${pct(c.usable_rate)} (95% ${pct(c.usable_ci[0])}–${pct(c.usable_ci[1])})<br>Naturalness ${f1(c.naturalness)} · fallback ${pct(c.fallback_rate)}`;
+      h += `<span class="dot" style="left:${c.usable_rate * 100}%;background:var(${col})" data-tip="${t}"></span>`;
+    }
+    h += `</div>`;
+  }
+  document.getElementById("dots").innerHTML = h;
+  document.getElementById("dotAxis").innerHTML = [0, .25, .5, .75, 1].map(t => `<span style="left:${t * 100}%">${t * 100}%</span>`).join("");
+
+  // stage chart
+  const sizes = [50, 150, 500, 1250, 2200];
+  const series = [["qwen2.5:7b|baseline", "--s2", "Today"], ["qwen3:8b|baseline", "--axis", "qwen3:8b, today's requests"], ["qwen3:8b|combo_plain", "--s1", "Recommended"]];
+  const S = {}; for (const b of D.by_size) S[b.model + "|" + b.variant + "|" + b.known_size] = b;
+  const box = document.getElementById("stage");
+  const draw = () => {
+    const W = box.clientWidth, H = box.clientHeight, L = 40, R = 16, T = 12, B = 44;
+    const x = i => L + i * (W - L - R) / (sizes.length - 1), y = v => T + (1 - v) * (H - T - B);
+    let s = `<svg role="img" aria-label="Usable share by known words">`;
+    for (const t of [0, .25, .5, .75, 1]) s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(${t ? "--grid" : "--axis"})"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t * 100}%</text>`;
+    sizes.forEach((n, i) => { s += `<text x="${x(i)}" y="${H - B + 18}" text-anchor="middle">${n.toLocaleString()}</text>`; });
+    s += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">words the learner knows</text>`;
+    s += `<rect x="${x(2)}" y="${T}" width="${x(4) - x(2)}" height="${H - T - B}" fill="var(--soft)" opacity=".7"/>`;
+    for (const [k, col, name] of series) {
+      const pts = sizes.map((n, i) => [x(i), y(S[k + "|" + n]?.usable_rate ?? 0), S[k + "|" + n]]);
+      s += `<polyline fill="none" stroke="var(${col})" stroke-width="2" points="${pts.map(p => p[0] + "," + p[1]).join(" ")}"/>`;
+      for (const [px, py, b] of pts) s += `<circle cx="${px}" cy="${py}" r="5" fill="var(${col})" stroke="var(--bg)" stroke-width="2" data-tip="${esc(name)} · ${b.known_size} words<br>Usable ${pct(b.usable_rate)} · fallback ${pct(b.fallback_rate)}"/>`;
+    }
+    box.innerHTML = s + `</svg>`;
+  };
+  const ro = new ResizeObserver(draw); ro.observe(box);
+
+  // forest
+  const ds = D.deltas.filter(d => d.model === "qwen3:8b").sort((a, b) => b.usable - a.usable);
+  const lo = -.2, hi = .8, px = v => (v - lo) / (hi - lo) * 100;
+  document.getElementById("forest").innerHTML = ds.map(d => `<div class="fr"><div>${NAMES[d.variant]}</div><div class="bar" data-tip="${esc(NAMES[d.variant])}<br>${d.usable >= 0 ? "+" : ""}${Math.round(d.usable * 100)} points (95% ${Math.round(d.ci[0] * 100)} to ${Math.round(d.ci[1] * 100)})"><span class="zero" style="left:${px(0)}%"></span><span class="ci" style="left:${px(d.ci[0])}%;width:${px(d.ci[1]) - px(d.ci[0])}%;${d.ci[0] <= 0 ? "opacity:.45" : ""}"></span><span class="mid" style="left:${px(d.usable)}%;${d.ci[0] <= 0 ? "opacity:.45" : ""}"></span></div><div class="val">${d.usable >= 0 ? "+" : ""}${Math.round(d.usable * 100)} pts</div></div>`).join("")
+    + `<div class="fr"><div></div><div class="axis">${[-.2, 0, .2, .4, .6, .8].map(t => `<span style="left:${px(t)}%">${t > 0 ? "+" : ""}${Math.round(t * 100)}</span>`).join("")}</div><div></div></div>`;
+
+  // models table
+  const mrow = (m, v) => { const c = C[m + "|" + v]; return `<tr class="${m === "qwen3:8b" && v === "no_variety" ? "win" : ""}"><td>${m}</td><td>${NAMES[v]}</td><td>${pct(c.usable_rate)}</td><td>${f1(c.naturalness)}</td><td>${pct(c.fallback_rate)}</td><td>${pct(c.target_ok)}</td><td>${f1(c.seconds)}</td></tr>`; };
+  const head = `<thead><tr><th>Model</th><th>Setting</th><th>Usable</th><th>Natural /5</th><th>Fallback</th><th>Target OK</th><th>Sec</th></tr></thead>`;
+  document.getElementById("models").innerHTML = head + "<tbody>" + MODELS.flatMap(([m]) => ["baseline", "no_variety"].map(v => mrow(m, v))).join("") + "</tbody>";
+  document.getElementById("all").innerHTML = head + "<tbody>" + MODELS.flatMap(([m]) => ORDER.filter(v => C[m + "|" + v]).map(v => mrow(m, v))).join("") + "</tbody>";
+
+  // words
+  const tg = D.targets.filter(t => t.usable_rate != null).sort((a, b) => a.usable_rate - b.usable_rate);
+  const chip = t => `<span class="w">${esc(t.target)}<small>${pct(t.usable_rate)}</small></span>`;
+  document.getElementById("hard").innerHTML = tg.slice(0, 10).map(chip).join("");
+  document.getElementById("easy").innerHTML = tg.slice(-8).reverse().map(chip).join("");
+
+  // examples
+  const ex = e => `<div class="ex"><div class="zh"><span class="sc">${e.nat}</span>${esc(e.chinese)}</div><div>${esc(e.english)}</div><div class="why">${esc(e.reason)}</div></div>`;
+  const er = D.examples["qwen3:8b|combo_plain"], et = D.examples["qwen2.5:7b|baseline"];
+  document.getElementById("exRec").innerHTML = er.best.slice(0, 2).map(ex).join("") + er.worst.slice(0, 2).map(ex).join("");
+  document.getElementById("exToday").innerHTML = et.worst.slice(0, 2).map(ex).join("");
+  document.getElementById("cost").textContent = `${D.judge.sentences_judged.toLocaleString()} distinct sentences judged for about $2.40 in total (Message Batches, half price).`;
+}).catch(() => { document.getElementById("figs").textContent = "The data file couldn't be loaded."; });
+}
+</script>
