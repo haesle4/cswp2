@@ -22,6 +22,8 @@ final class PracticeSession {
     private(set) var today: DailyStats?
     /// Shown under the grade buttons if saving a grade fails (the answer stays visible).
     private(set) var gradeError: String?
+    /// "1)", "2)", ... like questions on an assignment. Counts items shown since launch.
+    private(set) var questionNumber = 0
 
     @ObservationIgnored private let api: PracticeAPI
     @ObservationIgnored private let canvas: CanvasController
@@ -86,6 +88,7 @@ final class PracticeSession {
             let response = try await api.next(extra: extra)
             today = response.today
             if let item = response.item {
+                questionNumber += 1
                 phase = .prompting(item)
             } else {
                 phase = .doneForToday(response.today)

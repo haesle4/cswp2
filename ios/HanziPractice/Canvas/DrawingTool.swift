@@ -26,9 +26,12 @@ enum DrawingTool: String, CaseIterable, Identifiable {
         }
     }
 
+    /// The learner writes in blue; the prompt is black and the answer red (see UI/AssignmentPage.swift).
+    static let inkBlue = UIColor(red: 0.10, green: 0.28, blue: 0.80, alpha: 1)
+
     var pkTool: PKTool {
         switch self {
-        case .pen: return PKInkingTool(.pen, color: .black, width: 5)
+        case .pen: return PKInkingTool(.pen, color: Self.inkBlue, width: 5)
         case .eraser: return PKEraserTool(.vector)   // erases whole strokes
         }
     }

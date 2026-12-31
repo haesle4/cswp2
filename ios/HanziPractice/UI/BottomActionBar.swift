@@ -15,14 +15,19 @@ struct BottomActionBar: View {
             .buttonStyle(ActionButtonStyle(prominent: session.generateIsPrimary))
             .disabled(!session.canGenerate)
 
-            Button {
-                Task { await session.submit() }
-            } label: {
-                Label("Submit", systemImage: "checkmark")
-                    .frame(minWidth: 110)
+            // After the reveal, the grade buttons take Submit's place (it can't be used then anyway).
+            if showsGradeArea {
+                gradeArea
+            } else {
+                Button {
+                    Task { await session.submit() }
+                } label: {
+                    Label("Submit", systemImage: "checkmark")
+                        .frame(minWidth: 110)
+                }
+                .buttonStyle(ActionButtonStyle(prominent: session.canSubmit))
+                .disabled(!session.canSubmit)
             }
-            .buttonStyle(ActionButtonStyle(prominent: session.canSubmit))
-            .disabled(!session.canSubmit)
 
             Spacer()
 
@@ -34,6 +39,42 @@ struct BottomActionBar: View {
         .padding(.horizontal, 16)
         .frame(height: 64)
         .background(.bar)
+    }
+}
+
+private extension BottomActionBar {
+    var showsGradeArea: Bool {
+        switch session.phase {
+        case .revealed, .grading, .graded: return true
+        default: return false
+        }
+    }
+
+    /// Grade buttons after the reveal; the next review time once graded.
+    @ViewBuilder var gradeArea: some View {
+        switch session.phase {
+        case .revealed(let item):
+            HStack(spacing: 10) {
+                GradeButtons(item: item, enabled: true, selected: nil) { grade in
+                    Task { await session.grade(grade) }
+                }
+                if let error = session.gradeError {
+                    Image(systemName: "exclamationmark.triangle").foregroundStyle(.orange)
+                        .help(error)
+                        .accessibilityLabel(error)
+                }
+            }
+        case .grading(let item, let grade):
+            GradeButtons(item: item, enabled: false, selected: grade) { _ in }
+        case .graded(_, let grade, let result):
+            let next = result.cards.first.map { IntervalFormatter.long(days: $0.intervalDays) } ?? ""
+            Label("\(grade.title) · next review \(next)", systemImage: "calendar")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("prompt.graded")
+        default:
+            EmptyView()
+        }
     }
 }
 

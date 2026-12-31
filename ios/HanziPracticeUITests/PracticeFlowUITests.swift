@@ -32,8 +32,13 @@ final class PracticeFlowUITests: XCTestCase {
         let progress = app.staticTexts["today.progress"]
         XCTAssertEqual(progress.label, "Today 0 / 3")
 
+        XCTAssertEqual(app.staticTexts["prompt.number"].label, "1)")
+
         app.buttons["Submit"].tap()
-        XCTAssertTrue(app.staticTexts["prompt.chinese"].waitForExistence(timeout: 5))
+        let answer = app.staticTexts["prompt.chinese"]
+        XCTAssertTrue(answer.waitForExistence(timeout: 5))
+        // The red answer sits below the user's writing (the stroke ends at 65% of the window height).
+        XCTAssertGreaterThan(answer.frame.minY, page.frame.height * 0.65)
         attach(app, name: "2-revealed")
 
         app.buttons["Good"].tap()
@@ -42,9 +47,10 @@ final class PracticeFlowUITests: XCTestCase {
         attach(app, name: "3-graded")
 
         // Finish the day (mock plan = 3 new words), then see "All done".
-        for _ in 0..<2 {
+        for n in 2...3 {
             app.buttons["Generate"].tap()
             XCTAssertTrue(app.buttons["Submit"].waitForEnabled(timeout: 5))
+            XCTAssertEqual(app.staticTexts["prompt.number"].label, "\(n))")
             app.buttons["Submit"].tap()
             app.buttons["Easy"].tap()
             XCTAssertTrue(app.staticTexts["prompt.graded"].waitForExistence(timeout: 5))

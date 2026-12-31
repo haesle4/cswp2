@@ -10,11 +10,9 @@ struct PracticeScreen: View {
             TopToolbar(canvas: container.canvas, settingsEditor: container.settingsEditor,
                        today: container.session.today)
             Divider()
-            ZStack(alignment: .top) {
+            ZStack(alignment: .topLeading) {
                 CanvasView(controller: container.canvas)
-                PromptCard(session: container.session)
-                    .padding(.top, 16)
-                    .padding(.horizontal, 16)
+                AssignmentPage(session: container.session, canvas: container.canvas)
             }
             Divider()
             BottomActionBar(session: container.session)

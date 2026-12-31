@@ -12,6 +12,8 @@ final class CanvasController {
     private(set) var canUndo = false
     private(set) var canRedo = false
     private(set) var isEmpty = true
+    /// Bounding box of everything written on the page (nil when empty), in page coordinates.
+    private(set) var contentBounds: CGRect?
 
     @ObservationIgnored private weak var canvasView: PKCanvasView?
 
@@ -69,5 +71,6 @@ final class CanvasController {
         canUndo = canvasView?.undoManager?.canUndo ?? false
         canRedo = canvasView?.undoManager?.canRedo ?? false
         isEmpty = canvasView?.drawing.strokes.isEmpty ?? true
+        contentBounds = isEmpty ? nil : canvasView?.drawing.bounds
     }
 }

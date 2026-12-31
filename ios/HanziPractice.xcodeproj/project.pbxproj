@@ -12,6 +12,7 @@
 		1931F1BE9503A9AFD36F9550 /* PracticeFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FD7105AB29B893C40C00398 /* PracticeFlowUITests.swift */; };
 		1A30CCE2167123C4F3A47302 /* CanvasController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90D859840DE3AD689A5CC811 /* CanvasController.swift */; };
 		1DDAA86C7A119D7B53D7A877 /* StudySettingsEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 707298D23561076340904C58 /* StudySettingsEditor.swift */; };
+		2CE354F9B5C21A1090A0F0A9 /* GradeButtons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7444F06DCAAFBD648B489814 /* GradeButtons.swift */; };
 		3963EDDA01BE4C1098EC6325 /* PracticeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60628899DAB351DBC3CC9725 /* PracticeScreen.swift */; };
 		3E8CE963DD844D580BCAFEC1 /* HanziPracticeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 229C69BEE060F755B783BD12 /* HanziPracticeTests.swift */; };
 		43E37DE7CB0C818EFAE0C763 /* SubmissionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CD73E5341FBBA11E8C826BE /* SubmissionHandler.swift */; };
@@ -21,11 +22,11 @@
 		6432434557ADE106E1C8C796 /* HTTPPracticeAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94346294D2B0F82B77B00ACA /* HTTPPracticeAPI.swift */; };
 		66B92F49CE9C0BB7D809DEEA /* Study.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08EF7660E626D8735684233C /* Study.swift */; };
 		775EC81DDD15D13D0DCC3210 /* JSONValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DCDF7831285A401126ED86E /* JSONValue.swift */; };
+		8DC4DD887CF7C04030B33877 /* AssignmentPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EB5FD84F1E48ABED93571FE /* AssignmentPage.swift */; };
 		A079A1EB071A986A719B4B19 /* SessionSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F1DB5F9B4DD43DBE5266E6D /* SessionSettingsView.swift */; };
 		A719DE3D6BC3351C00B24951 /* PracticeSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B208F23921912E5BCBDCCF5 /* PracticeSession.swift */; };
 		C316300F372E26CAED2A8079 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE412A79749CBEBBAF48E5AB /* AppConfig.swift */; };
 		C52AD8B03F0ED38B0DD8D37D /* CanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A7B6E2FE028B1B7F616165F /* CanvasView.swift */; };
-		C7FEA5AD2F1D990710C87B00 /* PromptCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1D0F7C947EB2FDC68018611 /* PromptCard.swift */; };
 		DCDAA438BA55E0A6090EB7D7 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09D515D6D84BFC81444FE56D /* APIClient.swift */; };
 		E81773E19836B7A74B0F780C /* TopToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8B77D411E1AD16D2D942717 /* TopToolbar.swift */; };
 		E9698EFC10B6370CBC4E224E /* HanziPracticeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CA40D6360E4E435A569D5EE /* HanziPracticeApp.swift */; };
@@ -55,6 +56,7 @@
 		09D515D6D84BFC81444FE56D /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
 		0CD73E5341FBBA11E8C826BE /* SubmissionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubmissionHandler.swift; sourceTree = "<group>"; };
 		0DCDF7831285A401126ED86E /* JSONValue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONValue.swift; sourceTree = "<group>"; };
+		1EB5FD84F1E48ABED93571FE /* AssignmentPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssignmentPage.swift; sourceTree = "<group>"; };
 		1FD7105AB29B893C40C00398 /* PracticeFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeFlowUITests.swift; sourceTree = "<group>"; };
 		21D72350C3668BA5FE5ED70F /* AppContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppContainer.swift; sourceTree = "<group>"; };
 		229C69BEE060F755B783BD12 /* HanziPracticeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HanziPracticeTests.swift; sourceTree = "<group>"; };
@@ -66,6 +68,7 @@
 		60628899DAB351DBC3CC9725 /* PracticeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeScreen.swift; sourceTree = "<group>"; };
 		707298D23561076340904C58 /* StudySettingsEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudySettingsEditor.swift; sourceTree = "<group>"; };
 		72BD0580D15381BA0546AD9C /* MockPracticeAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockPracticeAPI.swift; sourceTree = "<group>"; };
+		7444F06DCAAFBD648B489814 /* GradeButtons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GradeButtons.swift; sourceTree = "<group>"; };
 		7B208F23921912E5BCBDCCF5 /* PracticeSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeSession.swift; sourceTree = "<group>"; };
 		7CA40D6360E4E435A569D5EE /* HanziPracticeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HanziPracticeApp.swift; sourceTree = "<group>"; };
 		81828ACF5267567C2D0EBB22 /* LiveBackendUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveBackendUITests.swift; sourceTree = "<group>"; };
@@ -75,7 +78,6 @@
 		9CFD4CD92CB83A4AC8CA4D1B /* PracticeItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeItem.swift; sourceTree = "<group>"; };
 		AA6218E2B080D9D588233014 /* PracticeAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeAPI.swift; sourceTree = "<group>"; };
 		BC39B722F45ABE16F4DA0D5D /* HanziPracticeUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HanziPracticeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		C1D0F7C947EB2FDC68018611 /* PromptCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptCard.swift; sourceTree = "<group>"; };
 		C604B1E37D998217C94CE18F /* BottomActionBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BottomActionBar.swift; sourceTree = "<group>"; };
 		CE412A79749CBEBBAF48E5AB /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
 		F8B77D411E1AD16D2D942717 /* TopToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopToolbar.swift; sourceTree = "<group>"; };
@@ -149,9 +151,10 @@
 		959F91ACC5530E2FFB3D3EA1 /* UI */ = {
 			isa = PBXGroup;
 			children = (
+				1EB5FD84F1E48ABED93571FE /* AssignmentPage.swift */,
 				C604B1E37D998217C94CE18F /* BottomActionBar.swift */,
+				7444F06DCAAFBD648B489814 /* GradeButtons.swift */,
 				60628899DAB351DBC3CC9725 /* PracticeScreen.swift */,
-				C1D0F7C947EB2FDC68018611 /* PromptCard.swift */,
 				3F1DB5F9B4DD43DBE5266E6D /* SessionSettingsView.swift */,
 				F8B77D411E1AD16D2D942717 /* TopToolbar.swift */,
 			);
@@ -338,10 +341,12 @@
 				DCDAA438BA55E0A6090EB7D7 /* APIClient.swift in Sources */,
 				C316300F372E26CAED2A8079 /* AppConfig.swift in Sources */,
 				4CFDA541CAE2A41FDBF3738D /* AppContainer.swift in Sources */,
+				8DC4DD887CF7C04030B33877 /* AssignmentPage.swift in Sources */,
 				61EC67C6D927C44FA6FCCA37 /* BottomActionBar.swift in Sources */,
 				1A30CCE2167123C4F3A47302 /* CanvasController.swift in Sources */,
 				C52AD8B03F0ED38B0DD8D37D /* CanvasView.swift in Sources */,
 				1850AC3D2A6D0EFC82407199 /* DrawingTool.swift in Sources */,
+				2CE354F9B5C21A1090A0F0A9 /* GradeButtons.swift in Sources */,
 				6432434557ADE106E1C8C796 /* HTTPPracticeAPI.swift in Sources */,
 				E9698EFC10B6370CBC4E224E /* HanziPracticeApp.swift in Sources */,
 				775EC81DDD15D13D0DCC3210 /* JSONValue.swift in Sources */,
@@ -350,7 +355,6 @@
 				4BBD9DF2B9F2C5A78C23092D /* PracticeItem.swift in Sources */,
 				3963EDDA01BE4C1098EC6325 /* PracticeScreen.swift in Sources */,
 				A719DE3D6BC3351C00B24951 /* PracticeSession.swift in Sources */,
-				C7FEA5AD2F1D990710C87B00 /* PromptCard.swift in Sources */,
 				A079A1EB071A986A719B4B19 /* SessionSettingsView.swift in Sources */,
 				66B92F49CE9C0BB7D809DEEA /* Study.swift in Sources */,
 				1DDAA86C7A119D7B53D7A877 /* StudySettingsEditor.swift in Sources */,

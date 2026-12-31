@@ -83,6 +83,7 @@ final class PracticeSessionTests: XCTestCase {
         await s.generate()
         guard case .prompting(let item) = s.phase else { return XCTFail("expected prompting, got \(s.phase)") }
         XCTAssertFalse(s.canGrade)
+        XCTAssertEqual(s.questionNumber, 1)
 
         await s.submit()
         XCTAssertEqual(s.phase, .revealed(item))
@@ -95,6 +96,9 @@ final class PracticeSessionTests: XCTestCase {
         XCTAssertEqual(result.cards.first?.intervalDays, 3.2)
         XCTAssertEqual(s.today?.done, 1)
         XCTAssertTrue(s.generateIsPrimary)
+
+        await s.generate()
+        XCTAssertEqual(s.questionNumber, 2)
     }
 
     func testDoneForTodayThenExtra() async {
