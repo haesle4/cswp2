@@ -22,3 +22,13 @@ VARIANTS = {
 
 # --quick: 2 scenarios at 2 sizes, enough to check every variant end to end.
 QUICK_SCENARIOS = ["n150-01", "n150-02", "n1250-01", "n1250-02"]
+
+# Combined check (run after the one-change results): the best single changes stacked, same 50 scenarios.
+#   cd backend && .venv/bin/python -m experiments.naturalness.run --models qwen3:8b \
+#       --variants combo_plain combo_plain_rate combo_light --out experiments/naturalness/out/combined.jsonl
+COMBINED = {
+    "combo_plain": {"vocab_scope": "level", "disabled": list(DIMENSIONS)},
+    "combo_plain_rate": {"vocab_scope": "level", "disabled": list(DIMENSIONS), "naturalness": "rate"},
+    # keeps the two dimensions that cost nothing alone (time frame, subject), so sentences still vary
+    "combo_light": {"vocab_scope": "level", "disabled": ["pattern", "topic", "sentence_type"]},
+}

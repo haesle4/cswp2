@@ -17,7 +17,7 @@ from app.srs.models import VocabWord
 from app.variation.picker import VariationPicker, VariationSpec
 from app.vocab.loader import Vocabulary
 
-from .conditions import DEFAULT_MODELS, MODELS, QUICK_SCENARIOS, VARIANTS
+from .conditions import COMBINED, DEFAULT_MODELS, MODELS, QUICK_SCENARIOS, VARIANTS
 
 HERE = Path(__file__).parent
 
@@ -135,7 +135,7 @@ def main():
                     wait_for_battery()
                     row = {"key": key, "model": label, "variant": vname, "scenario": sc["id"],
                            "known_size": sc["known_size"], "level": sc["level"], "target": sc["target"]["word"],
-                           **run_one(client, vocab, patterns, sc, VARIANTS[vname], keep_prompt=(i == 0))}
+                           **run_one(client, vocab, patterns, sc, {**VARIANTS, **COMBINED}[vname], keep_prompt=(i == 0))}
                     f.write(json.dumps(row, ensure_ascii=False) + "\n")
                     f.flush()
                     n += 1
