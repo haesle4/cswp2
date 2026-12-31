@@ -4,6 +4,8 @@ An iPad app for practicing handwritten Chinese. Tap **Generate** to see an Engli
 
 The page is a notebook, laid out like a worksheet: each question is numbered in black, you write under it in blue, the red answer appears just below your writing, and the next question goes below that. A new page starts when the page is full or a new study day begins (4 am). Swipe with **two fingers** (or use ‹ › at the top) to flip back through every page. One finger and the Pencil always write, on any page. The notebook is saved on the iPad (`Documents/Notebook`).
 
+**Your data.** Everything is kept on the iPad: the notebook in `Documents/Notebook`, and after every grade a copy of your study progress from the Mac (settings, FSRS cards, every review, every sentence) in `Documents/Progress/progress.json`. Both are visible in the Files app under *On My iPad › Hanzi Practice*. **Session → Export backup…** makes one JSON file with all of it (handwriting included) for Files, AirDrop or email. It uses fresh progress from the Mac when it answers, otherwise the copy on the iPad. There is no import yet.
+
 Each day's plan is the words FSRS says are due, plus a set number of new **HSK 3.0** words (levels 1–4, 3,181 words, most common first). Sentences only use characters from words you've already started, plus the word being tested. A sentence that breaks a rule (unknown characters, missing word, wrong language, or no sentence at all) is sent back to Qwen with the reason, up to 3 retries; after that the prompt is the word itself. Until you've started 20 words (`min_known_words`), prompts are the word itself without asking Qwen.
 
 ```
@@ -49,6 +51,7 @@ Live end-to-end UI test: see `ios/HanziPracticeUITests/LiveBackendUITests.swift`
 | POST | `/reviews` | `{item_id, grade: 1-4}` → `{cards: [{word, due, interval_days, stability, difficulty}], today}` |
 | GET | `/today` | → `{done, total, due_remaining, new_remaining, new_per_day, level_reached, introduced, vocab_total, finished}` |
 | GET / PUT | `/settings` | `{new_per_day, start_level}` |
+| GET | `/export` | → `{format, version, exported_at, settings, today, cards, reviews, items}`: all study progress, for backups |
 | GET | `/health` | `{"ok": true}` |
 
 `item` = `{id, english, chinese, target_words, targets: [{word, pinyin, meaning, level, is_new}], grade_intervals: {"1": days, ...}, meta}`.
@@ -85,6 +88,7 @@ Each piece sits behind a small interface. Swaps are wired in one place per side:
 | Today counter | `UI/BottomActionBar.swift` (`TodayProgressView`) |
 | More session settings | `UI/SessionSettingsView.swift` + `Session/StudySettingsEditor.swift` |
 | Backend address | `ios/HanziPractice/Config/AppConfig.swift` |
+| Backup contents, progress copy | `ios/HanziPractice/Backup/DataBackup.swift`; backend side `PracticeService.export` (`GET /export`) |
 
 ## Credits
 HSK 3.0 word lists from [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT); definitions from CC-CEDICT. See `backend/app/vocab/LICENSE-hsk-vocabulary.txt`.

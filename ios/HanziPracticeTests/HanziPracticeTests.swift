@@ -61,6 +61,7 @@ private struct FailingAPI: PracticeAPI {
     func fetchToday() async throws -> DailyStats { throw APIError.invalidResponse }
     func fetchSettings() async throws -> StudySettings { throw APIError.invalidResponse }
     func saveSettings(_ s: StudySettings) async throws -> StudySettings { s }
+    func exportProgress() async throws -> Data { throw APIError.invalidResponse }
 }
 
 private actor RecordingHandler: SubmissionHandler {
@@ -279,5 +280,95 @@ final class PageLayoutTests: XCTestCase {
 
     func testAnswerStaysOnPage() {
         XCTAssertLessThan(PageLayout.clampedAnswerTop(2000, pageHeight: 900), 900)
+    }
+}
+
+/// Answers /export once, then acts like the Mac went offline.
+private actor FlakyExportAPI: PracticeAPI {
+    private var calls = 0
+    func next(extra: Bool) async throws -> NextResponse { throw APIError.invalidResponse }
+    func submitReview(itemId: String, grade: Grade) async throws -> ReviewResponse { throw APIError.invalidResponse }
+    func fetchToday() async throws -> DailyStats { throw APIError.invalidResponse }
+    func fetchSettings() async throws -> StudySettings { throw APIError.invalidResponse }
+    func saveSettings(_ s: StudySettings) async throws -> StudySettings { s }
+    func exportProgress() async throws -> Data {
+        calls += 1
+        if calls == 1 { return Data(#"{"format":"hanzi-practice-progress","cards":[{"word":"我"}]}"#.utf8) }
+        throw APIError.server(status: 503, detail: "Mac is off")
+    }
+}
+
+@MainActor
+final class DataBackupTests: XCTestCase {
+    private func tempDir() -> URL {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
+        return dir
+    }
+
+    private func decode(_ data: Data) throws -> [String: Any] {
+        try JSONSerialization.jsonObject(with: data) as! [String: Any]
+    }
+
+    func testBackupHasNotebookHandwritingAndProgress() async throws {
+        let notebook = Notebook(store: InMemoryNotebookStore())
+        let entry = notebook.add(PracticeItem(english: "I am a student.", chinese: "我是学生。", targetWords: ["我"]),
+                                 at: .newPage)
+        let page = notebook.pages[0].id
+        let point = PKStrokePoint(location: CGPoint(x: 100, y: 200), timeOffset: 0, size: CGSize(width: 5, height: 5),
+                                  opacity: 1, force: 1, azimuth: 0, altitude: .pi / 2)
+        notebook.setDrawing(PKDrawing(strokes: [PKStroke(ink: PKInk(.pen, color: .blue),
+                                                         path: PKStrokePath(controlPoints: [point, point], creationDate: Date()))]),
+                            for: page)
+        let api = MockPracticeAPI(latency: .zero)
+        let backup = DataBackup(api: api, notebook: notebook, directory: tempDir())
+
+        let json = try decode(try await backup.makeBackup())
+        XCTAssertEqual(json["format"] as? String, "hanzi-practice-backup")
+        XCTAssertEqual(json["progressSource"] as? String, "server")
+        XCTAssertEqual((json["progress"] as? [String: Any])?["format"] as? String, "hanzi-practice-progress")
+        let nb = json["notebook"] as! [String: Any]
+        let pages = nb["pages"] as! [[String: Any]]
+        let entries = pages[0]["entries"] as! [[String: Any]]
+        XCTAssertEqual(entries[0]["number"] as? Int, entry.number)
+        let drawing = (nb["drawings"] as! [String: String])[page.uuidString]!
+        XCTAssertEqual(try PKDrawing(data: Data(base64Encoded: drawing)!).strokes.count, 1)
+        XCTAssertNotNil(backup.progressSavedAt, "exporting also refreshes the copy on the iPad")
+    }
+
+    func testMacOfflineUsesTheCopyOnTheIPad() async throws {
+        let dir = tempDir()
+        let backup = DataBackup(api: FlakyExportAPI(), notebook: Notebook(store: InMemoryNotebookStore()), directory: dir)
+        await backup.refreshProgressCopy()                    // Mac answers: copy saved
+        XCTAssertNotNil(backup.savedProgress)
+        let json = try decode(try await backup.makeBackup())  // Mac is off now
+        XCTAssertEqual(json["progressSource"] as? String, "copy on iPad")
+        XCTAssertEqual(((json["progress"] as? [String: Any])?["cards"] as? [[String: Any]])?.first?["word"] as? String, "我")
+        XCTAssertEqual(backup.progressError, "Mac is off")
+        XCTAssertNotNil(DataBackup(api: FlakyExportAPI(), notebook: Notebook(store: InMemoryNotebookStore()),
+                                   directory: dir).progressSavedAt, "the copy's date survives relaunch")
+    }
+
+    func testBackupFileName() async throws {
+        let backup = DataBackup(api: MockPracticeAPI(latency: .zero), notebook: Notebook(store: InMemoryNotebookStore()),
+                                directory: tempDir())
+        let url = try await backup.writeBackupFile()
+        XCTAssertTrue(url.lastPathComponent.hasPrefix("HanziPractice-backup-"))
+        XCTAssertEqual(url.pathExtension, "json")
+        XCTAssertNoThrow(try decode(try Data(contentsOf: url)))
+    }
+
+    func testGradingUpdatesTheProgressCopy() async throws {
+        let notebook = Notebook(store: InMemoryNotebookStore())
+        let api = MockPracticeAPI(latency: .zero)
+        let session = PracticeSession(api: api, notebook: notebook, navigator: PageNavigator(),
+                                      submissionHandler: NoOpSubmissionHandler())
+        let backup = DataBackup(api: api, notebook: notebook, directory: tempDir())
+        let saved = expectation(description: "progress copy saved after grading")
+        session.onGraded = { await backup.refreshProgressCopy(); saved.fulfill() }
+        await session.generate(); await session.submit(); await session.grade(.good)
+        await fulfillment(of: [saved], timeout: 5)
+        let copy = try decode(backup.savedProgress!)
+        XCTAssertEqual((copy["cards"] as? [[String: Any]])?.count, 1)
     }
 }

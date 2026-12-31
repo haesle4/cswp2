@@ -87,7 +87,13 @@ final class PracticeFlowUITests: XCTestCase {
 
         app.buttons["Session"].tap()
         XCTAssertTrue(app.staticTexts["Study plan"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["data.progressSaved"].label.hasPrefix("Progress copy saved"))
         attach(app, name: "5-session-menu")
+        app.buttons["data.export"].tap()
+        XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 10)
+                      || app.collectionViews.cells["Save to Files"].waitForExistence(timeout: 2),
+                      "share sheet opens with the backup")
+        attach(app, name: "5b-share-sheet")
 
         // Relaunch: the notebook (questions, answers, handwriting) is still there.
         app.terminate()

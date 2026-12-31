@@ -39,6 +39,8 @@ final class PracticeSession {
     private(set) var pendingSlot: Notebook.Slot?
     /// The page's size on screen, reported by the page view; decides when a page is full.
     @ObservationIgnored var pageSize = PageLayout.defaultPageSize
+    /// Runs in the background after each saved grade (AppContainer uses it to update the progress copy).
+    @ObservationIgnored var onGraded: (() async -> Void)?
 
     @ObservationIgnored private let api: PracticeAPI
     @ObservationIgnored private let submissionHandler: SubmissionHandler
@@ -171,6 +173,7 @@ final class PracticeSession {
                 $0.grade = grade
                 $0.nextReviewDays = response.cards.first?.intervalDays
             }
+            if let onGraded { Task { await onGraded() } }
         } catch {
             gradeError = error.localizedDescription
         }

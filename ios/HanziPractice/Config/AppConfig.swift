@@ -27,7 +27,13 @@ enum AppConfig {
         return documents.appendingPathComponent(useMockAPI ? "MockNotebook" : "Notebook", isDirectory: true)
     }
 
-    /// Launch argument `-resetNotebook` deletes the notebook first (used by UI tests).
+    /// The copy of the study progress kept on the iPad (from the Mac's GET /export).
+    static var progressDirectory: URL {
+        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        return documents.appendingPathComponent(useMockAPI ? "MockProgress" : "Progress", isDirectory: true)
+    }
+
+    /// Launch argument `-resetNotebook` deletes the notebook and progress copy first (used by UI tests).
     static var resetNotebook: Bool {
         ProcessInfo.processInfo.arguments.contains("-resetNotebook")
     }

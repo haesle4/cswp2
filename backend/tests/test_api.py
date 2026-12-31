@@ -77,6 +77,11 @@ def test_sqlite_store_roundtrip(tmp_path):
     s.save_item(PracticeItem(id="a", english="x", chinese="我。", target_words=["我"]))
     s.mark_graded("a")
     assert s.get_item("a")[1] is True and s.recent_items(5)[0].id == "a"
+    assert [(i.id, g) for i, g in s.all_items()] == [("a", True)]
+    from app.srs.models import ReviewLog
+    log = ReviewLog("我", "a", 3, now, None, None, None, None, 3.1, 5.0)
+    s.add_review(log)
+    assert s.all_reviews() == [log]
     assert s.save_settings(StudySettings(new_per_day=7)) == s.get_settings()
 
 
@@ -85,3 +90,18 @@ def test_too_few_known_words_skips_the_llm(env):
     item = e.client.get("/next").json()["item"]
     assert item["meta"]["generator"] == "word_only" and item["chinese"] == "我" and item["english"] == "I; me"
     assert e.llm.calls == []
+
+
+def test_export_has_everything(env):
+    e = env()
+    first = e.client.get("/next").json()["item"]
+    e.client.post("/reviews", json={"item_id": first["id"], "grade": 3})
+    e.client.get("/next")   # generated, not graded
+    body = e.client.get("/export").json()
+    assert body["format"] == "hanzi-practice-progress" and body["version"] == 1
+    assert body["settings"] == {"new_per_day": 3, "start_level": 1}
+    assert [c["word"] for c in body["cards"]] == ["我"]
+    assert body["cards"][0]["stability"] > 0 and body["cards"][0]["due"]
+    assert [(r["word"], r["grade"]) for r in body["reviews"]] == [("我", 3)]
+    assert [(x["item"]["id"] == first["id"], x["graded"]) for x in body["items"]] == [(True, True), (False, False)]
+    assert body["today"]["done"] == 1

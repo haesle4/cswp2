@@ -32,6 +32,7 @@
 		C316300F372E26CAED2A8079 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE412A79749CBEBBAF48E5AB /* AppConfig.swift */; };
 		C52AD8B03F0ED38B0DD8D37D /* CanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A7B6E2FE028B1B7F616165F /* CanvasView.swift */; };
 		D4FD61AA2F933CFB56DABB68 /* NotebookPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 307B7C99D0CA266D9510EDB2 /* NotebookPage.swift */; };
+		DA46CA62453D4FC0207EBBCC /* DataBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAC7744DA1B55D6A30C4AF93 /* DataBackup.swift */; };
 		DCDAA438BA55E0A6090EB7D7 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09D515D6D84BFC81444FE56D /* APIClient.swift */; };
 		E81773E19836B7A74B0F780C /* TopToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8B77D411E1AD16D2D942717 /* TopToolbar.swift */; };
 		E9698EFC10B6370CBC4E224E /* HanziPracticeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CA40D6360E4E435A569D5EE /* HanziPracticeApp.swift */; };
@@ -88,6 +89,7 @@
 		99C56B898B0F2BBA88F60C2A /* NotebookView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotebookView.swift; sourceTree = "<group>"; };
 		9CFD4CD92CB83A4AC8CA4D1B /* PracticeItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeItem.swift; sourceTree = "<group>"; };
 		AA6218E2B080D9D588233014 /* PracticeAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeAPI.swift; sourceTree = "<group>"; };
+		AAC7744DA1B55D6A30C4AF93 /* DataBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataBackup.swift; sourceTree = "<group>"; };
 		BC39B722F45ABE16F4DA0D5D /* HanziPracticeUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HanziPracticeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C604B1E37D998217C94CE18F /* BottomActionBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BottomActionBar.swift; sourceTree = "<group>"; };
 		CE412A79749CBEBBAF48E5AB /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
@@ -130,6 +132,14 @@
 				08EF7660E626D8735684233C /* Study.swift */,
 			);
 			path = Models;
+			sourceTree = "<group>";
+		};
+		722F56FF872C8C648CDDD1C7 /* Backup */ = {
+			isa = PBXGroup;
+			children = (
+				AAC7744DA1B55D6A30C4AF93 /* DataBackup.swift */,
+			);
+			path = Backup;
 			sourceTree = "<group>";
 		};
 		7537DE617603FE021B56EEB7 /* Config */ = {
@@ -199,6 +209,7 @@
 			children = (
 				320475E08F28A209AC81CCA6 /* Info.plist */,
 				2348328B4C3A57E8C97A42F8 /* App */,
+				722F56FF872C8C648CDDD1C7 /* Backup */,
 				79ACEDAD0F3A479D23109D6D /* Canvas */,
 				7537DE617603FE021B56EEB7 /* Config */,
 				6F621F1ED6BAB6EB0828E689 /* Models */,
@@ -371,6 +382,7 @@
 				61EC67C6D927C44FA6FCCA37 /* BottomActionBar.swift in Sources */,
 				1A30CCE2167123C4F3A47302 /* CanvasController.swift in Sources */,
 				C52AD8B03F0ED38B0DD8D37D /* CanvasView.swift in Sources */,
+				DA46CA62453D4FC0207EBBCC /* DataBackup.swift in Sources */,
 				1850AC3D2A6D0EFC82407199 /* DrawingTool.swift in Sources */,
 				2CE354F9B5C21A1090A0F0A9 /* GradeButtons.swift in Sources */,
 				6432434557ADE106E1C8C796 /* HTTPPracticeAPI.swift in Sources */,

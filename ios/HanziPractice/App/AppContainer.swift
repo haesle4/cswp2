@@ -9,8 +9,10 @@ final class AppContainer {
     let canvas: CanvasController
     let session: PracticeSession
     let settingsEditor: StudySettingsEditor
+    let backup: DataBackup
 
-    init(api: PracticeAPI, notebookStore: NotebookStore, submissionHandler: SubmissionHandler) {
+    init(api: PracticeAPI, notebookStore: NotebookStore, submissionHandler: SubmissionHandler,
+         progressDirectory: URL = FileManager.default.temporaryDirectory.appendingPathComponent("Progress-preview")) {
         self.api = api
         let notebook = Notebook(store: notebookStore)
         let session = PracticeSession(api: api, notebook: notebook, navigator: PageNavigator(),
@@ -19,6 +21,15 @@ final class AppContainer {
         self.canvas = CanvasController(drawings: notebook)
         self.session = session
         self.settingsEditor = StudySettingsEditor(api: api, onSaved: { await session.refreshToday() })
+        let backup = DataBackup(api: api, notebook: notebook, directory: progressDirectory)
+        self.backup = backup
+        session.onGraded = { await backup.refreshProgressCopy() }
+    }
+
+    /// At launch: today's progress, and a fresh copy of the study progress on the iPad.
+    func start() async {
+        await session.start()
+        await backup.refreshProgressCopy()
     }
 
     /// The real app. Launch with `-mockAPI` to run without a backend (it keeps a separate notebook),
@@ -28,9 +39,13 @@ final class AppContainer {
             ? MockPracticeAPI()
             : HTTPPracticeAPI(client: APIClient(baseURL: AppConfig.baseURL))
         let directory = AppConfig.notebookDirectory
-        if AppConfig.resetNotebook { try? FileManager.default.removeItem(at: directory) }
+        if AppConfig.resetNotebook {
+            try? FileManager.default.removeItem(at: directory)
+            try? FileManager.default.removeItem(at: AppConfig.progressDirectory)
+        }
         return AppContainer(api: api, notebookStore: FileNotebookStore(directory: directory),
-                            submissionHandler: NoOpSubmissionHandler())
+                            submissionHandler: NoOpSubmissionHandler(),
+                            progressDirectory: AppConfig.progressDirectory)
     }
 
     /// For SwiftUI previews.

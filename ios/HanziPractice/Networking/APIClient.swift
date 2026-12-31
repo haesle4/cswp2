@@ -35,6 +35,11 @@ final class APIClient: Sendable {
         try await send(makeRequest(path, method: "GET", query: query))
     }
 
+    /// The response body as-is (for snapshots the app stores without decoding).
+    func getData(_ path: String) async throws -> Data {
+        try await fetch(makeRequest(path, method: "GET"))
+    }
+
     func put<Body: Encodable, Response: Decodable>(_ path: String, body: Body) async throws -> Response {
         try await send(makeRequest(path, method: "PUT", body: body))
     }
@@ -60,6 +65,15 @@ final class APIClient: Sendable {
     }
 
     private func send<Response: Decodable>(_ request: URLRequest) async throws -> Response {
+        let data = try await fetch(request)
+        do {
+            return try JSONDecoder().decode(Response.self, from: data)
+        } catch {
+            throw APIError.decoding(error)
+        }
+    }
+
+    private func fetch(_ request: URLRequest) async throws -> Data {
         let data: Data
         let response: URLResponse
         do {
@@ -73,11 +87,7 @@ final class APIClient: Sendable {
                 ?? HTTPURLResponse.localizedString(forStatusCode: http.statusCode)
             throw APIError.server(status: http.statusCode, detail: detail)
         }
-        do {
-            return try JSONDecoder().decode(Response.self, from: data)
-        } catch {
-            throw APIError.decoding(error)
-        }
+        return data
     }
 
     private struct ErrorBody: Decodable { let detail: String }

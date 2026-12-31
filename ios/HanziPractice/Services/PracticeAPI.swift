@@ -10,4 +10,6 @@ protocol PracticeAPI: Sendable {
     func fetchToday() async throws -> DailyStats
     func fetchSettings() async throws -> StudySettings
     func saveSettings(_ settings: StudySettings) async throws -> StudySettings
+    /// All study progress (settings, FSRS cards, reviews, items) as the server's JSON, kept as-is for backups.
+    func exportProgress() async throws -> Data
 }

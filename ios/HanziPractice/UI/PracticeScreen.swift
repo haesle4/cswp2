@@ -8,14 +8,14 @@ struct PracticeScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             TopToolbar(canvas: container.canvas, session: container.session,
-                       settingsEditor: container.settingsEditor)
+                       settingsEditor: container.settingsEditor, backup: container.backup)
             Divider()
             NotebookView(session: container.session, canvas: container.canvas)
             Divider()
             BottomActionBar(session: container.session)
         }
         .background(Color.white)
-        .task { await container.session.start() }
+        .task { await container.start() }
     }
 }
 

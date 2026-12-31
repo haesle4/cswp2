@@ -23,4 +23,8 @@ struct HTTPPracticeAPI: PracticeAPI {
     func saveSettings(_ settings: StudySettings) async throws -> StudySettings {
         try await client.put("settings", body: settings)
     }
+
+    func exportProgress() async throws -> Data {
+        try await client.getData("export")
+    }
 }

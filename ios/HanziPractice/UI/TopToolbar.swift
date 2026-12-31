@@ -5,6 +5,7 @@ struct TopToolbar: View {
     let canvas: CanvasController
     let session: PracticeSession
     let settingsEditor: StudySettingsEditor
+    let backup: DataBackup
     @State private var showingSettings = false
 
     var body: some View {
@@ -15,7 +16,8 @@ struct TopToolbar: View {
                 Label("Session", systemImage: "slider.horizontal.3")
             }
             .popover(isPresented: $showingSettings, arrowEdge: .top) {
-                SessionSettingsView(editor: settingsEditor, today: session.today, isPresented: $showingSettings)
+                SessionSettingsView(editor: settingsEditor, today: session.today, backup: backup,
+                                    isPresented: $showingSettings)
             }
 
             Spacer()

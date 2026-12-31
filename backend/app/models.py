@@ -66,3 +66,21 @@ class ReviewResponse(BaseModel):
 class StudySettings(BaseModel):
     new_per_day: int = Field(10, ge=1, le=50)
     start_level: int = Field(1, ge=1, le=4)
+
+
+class ExportedItem(BaseModel):
+    item: PracticeItem
+    graded: bool
+
+
+class ProgressExport(BaseModel):
+    """Everything the backend knows about the learner, for backups. Cards and reviews are plain
+    dicts (field names as in app/srs/models.py) so new fields flow through without API changes."""
+    format: str = "hanzi-practice-progress"
+    version: int = 1
+    exported_at: datetime
+    settings: StudySettings
+    today: DailyStats
+    cards: list[dict[str, Any]]
+    reviews: list[dict[str, Any]]
+    items: list[ExportedItem]

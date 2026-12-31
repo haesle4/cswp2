@@ -1,10 +1,11 @@
 import SwiftUI
 
-/// Session menu (top-left): how many new HSK words per day, and where to start.
+/// Session menu (top-left): how many new HSK words per day, where to start, and your data.
 /// Swap point: add further session parameters as new sections here.
 struct SessionSettingsView: View {
     @Bindable var editor: StudySettingsEditor
     let today: DailyStats?
+    let backup: DataBackup
     @Binding var isPresented: Bool
 
     var body: some View {
@@ -51,8 +52,40 @@ struct SessionSettingsView: View {
         }
         .disabled(editor.status == .loading)
         .padding(20)
+        .safeAreaInset(edge: .bottom, spacing: 0) { dataSection }
         .frame(width: 420)
         .task { await editor.load() }
+    }
+
+    /// Where your data is, and the export button.
+    private var dataSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Divider()
+            Text("Your data").font(.headline)
+            Text("Your notebook is saved on this iPad. A copy of your study progress from the Mac is saved here too, after every grade.")
+                .font(.footnote).foregroundStyle(.secondary)
+            Group {
+                if let saved = backup.progressSavedAt {
+                    Text("Progress copy saved \(saved.formatted(.relative(presentation: .named)))")
+                } else {
+                    Text("No progress copy yet (the Mac hasn't been reached).")
+                }
+            }
+            .font(.footnote)
+            .accessibilityIdentifier("data.progressSaved")
+            if let error = backup.progressError {
+                Text("Last update failed: \(error)").font(.footnote).foregroundStyle(.orange).lineLimit(2)
+            }
+            ShareLink(item: BackupFile(backup: backup),
+                      preview: SharePreview("Hanzi Practice backup")) {
+                Label("Export backup…", systemImage: "square.and.arrow.up")
+            }
+            .accessibilityIdentifier("data.export")
+            Text("One file with your notebook (pages and handwriting) and study progress. Save it to Files, AirDrop it, or email it.")
+                .font(.footnote).foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 20)
     }
 
     @ViewBuilder private var status: some View {

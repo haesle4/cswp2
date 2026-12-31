@@ -9,7 +9,7 @@ from fastapi import Depends, FastAPI, HTTPException
 
 from .container import build_service
 from .errors import AlreadyGradedError, GenerationError, NotFoundError
-from .models import DailyStats, NextResponse, ReviewRequest, ReviewResponse, StudySettings
+from .models import DailyStats, NextResponse, ProgressExport, ReviewRequest, ReviewResponse, StudySettings
 from .service import PracticeService
 
 logging.basicConfig(level=logging.INFO)
@@ -63,3 +63,9 @@ def get_settings(service: PracticeService = Depends(get_service)) -> StudySettin
 @app.put("/settings", response_model=StudySettings)
 def put_settings(body: StudySettings, service: PracticeService = Depends(get_service)) -> StudySettings:
     return service.save_settings(body)
+
+
+@app.get("/export", response_model=ProgressExport)
+def export_progress(service: PracticeService = Depends(get_service)) -> ProgressExport:
+    """All study progress: settings, cards (FSRS state), every review, every generated item."""
+    return service.export()

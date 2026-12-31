@@ -23,6 +23,7 @@ class CardStore(Protocol):
 class ReviewStore(Protocol):
     def add_review(self, log: ReviewLog) -> None: ...
     def reviews_since(self, since: datetime) -> list[ReviewLog]: ...
+    def all_reviews(self) -> list[ReviewLog]: ...                                  # oldest first
 
 
 class ItemStore(Protocol):
@@ -30,6 +31,7 @@ class ItemStore(Protocol):
     def get_item(self, item_id: str) -> Optional[tuple[PracticeItem, bool]]: ...   # (item, graded)
     def mark_graded(self, item_id: str) -> None: ...
     def recent_items(self, n: int) -> list[PracticeItem]: ...                     # newest first
+    def all_items(self) -> list[tuple[PracticeItem, bool]]: ...                   # oldest first, (item, graded)
 
 
 class SettingsStore(Protocol):
@@ -107,9 +109,18 @@ class SqliteStore:
         with self.lock:
             rows = self.db.execute("SELECT * FROM reviews WHERE reviewed_at >= ? ORDER BY reviewed_at",
                                    (_ts(since),)).fetchall()
-        return [ReviewLog(word=r["word"], item_id=r["item_id"], grade=r["grade"], reviewed_at=_dt(r["reviewed_at"]),
-                          elapsed_days=r["elapsed_days"], retrievability=r["r"], s_before=r["s_before"],
-                          d_before=r["d_before"], s_after=r["s_after"], d_after=r["d_after"]) for r in rows]
+        return [self._review(r) for r in rows]
+
+    def all_reviews(self) -> list[ReviewLog]:
+        with self.lock:
+            rows = self.db.execute("SELECT * FROM reviews ORDER BY id").fetchall()
+        return [self._review(r) for r in rows]
+
+    @staticmethod
+    def _review(r: sqlite3.Row) -> ReviewLog:
+        return ReviewLog(word=r["word"], item_id=r["item_id"], grade=r["grade"], reviewed_at=_dt(r["reviewed_at"]),
+                         elapsed_days=r["elapsed_days"], retrievability=r["r"], s_before=r["s_before"],
+                         d_before=r["d_before"], s_after=r["s_after"], d_after=r["d_after"])
 
     # items
     def save_item(self, item: PracticeItem) -> None:
@@ -131,6 +142,11 @@ class SqliteStore:
             rows = self.db.execute("SELECT json FROM items ORDER BY created_at DESC, rowid DESC LIMIT ?",
                                    (n,)).fetchall()
         return [PracticeItem.model_validate_json(r["json"]) for r in rows]
+
+    def all_items(self) -> list[tuple[PracticeItem, bool]]:
+        with self.lock:
+            rows = self.db.execute("SELECT json, graded FROM items ORDER BY created_at, rowid").fetchall()
+        return [(PracticeItem.model_validate_json(r["json"]), bool(r["graded"])) for r in rows]
 
     # settings
     def get_settings(self) -> StudySettings:
@@ -160,6 +176,7 @@ class MemoryStore:
     def save_card(self, card): self.cards[card.word] = card
     def add_review(self, log): self.reviews.append(log)
     def reviews_since(self, since): return [r for r in self.reviews if r.reviewed_at >= since]
+    def all_reviews(self): return list(self.reviews)
 
     def save_item(self, item):
         self.items[item.id] = [item, False]
@@ -171,6 +188,7 @@ class MemoryStore:
 
     def mark_graded(self, item_id): self.items[item_id][1] = True
     def recent_items(self, n): return [self.items[i][0] for i in reversed(self.order[-n:])]
+    def all_items(self): return [(self.items[i][0], self.items[i][1]) for i in self.order]
     def get_settings(self): return self.settings
 
     def save_settings(self, s):

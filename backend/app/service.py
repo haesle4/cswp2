@@ -1,11 +1,12 @@
 """Application logic, independent of HTTP. Routes in main.py call this."""
+from dataclasses import asdict
 from datetime import datetime, timezone
 from typing import Callable
 
 from .errors import AlreadyGradedError, NotFoundError
 from .generator import SentenceGenerator, word_only_item
-from .models import (CardState, DailyStats, NextResponse, PracticeItem, ReviewResponse,
-                     StudySettings, TargetWord)
+from .models import (CardState, DailyStats, ExportedItem, NextResponse, PracticeItem, ProgressExport,
+                     ReviewResponse, StudySettings, TargetWord)
 from .srs.known import allowed_chars
 from .srs.models import Card
 from .srs.planner import DailyPlanner
@@ -84,3 +85,14 @@ class PracticeService:
 
     def save_settings(self, s: StudySettings) -> StudySettings:
         return self.settings.save_settings(s)
+
+    def export(self) -> ProgressExport:
+        """A full snapshot of the learner's progress (the iPad keeps a copy and puts it in backups)."""
+        return ProgressExport(
+            exported_at=self.clock(),
+            settings=self.settings.get_settings(),
+            today=self.today(),
+            cards=[asdict(c) for c in sorted(self.cards.all_cards(), key=lambda c: c.introduced_at or self.clock())],
+            reviews=[asdict(r) for r in self.reviews.all_reviews()],
+            items=[ExportedItem(item=i, graded=g) for i, g in self.items.all_items()],
+        )

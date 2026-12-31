@@ -66,4 +66,17 @@ actor MockPracticeAPI: PracticeAPI {
         self.settings = settings
         return settings
     }
+
+    /// Same shape as the backend's GET /export, in miniature.
+    func exportProgress() async throws -> Data {
+        let snapshot: [String: Any] = [
+            "format": "hanzi-practice-progress", "version": 1,
+            "exported_at": ISO8601DateFormatter().string(from: Date()),
+            "settings": ["new_per_day": settings.newPerDay, "start_level": settings.startLevel],
+            "cards": started.map { ["word": $0, "level": 1] },
+            "reviews": graded.compactMap { items[$0].map { ["word": $0.word] } },
+            "items": items.map { id, entry in ["item": ["id": id, "chinese": entry.chinese], "graded": graded.contains(id)] },
+        ]
+        return try JSONSerialization.data(withJSONObject: snapshot, options: [.sortedKeys])
+    }
 }
