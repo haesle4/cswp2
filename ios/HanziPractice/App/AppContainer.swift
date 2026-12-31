@@ -10,6 +10,7 @@ final class AppContainer {
     let session: PracticeSession
     let settingsEditor: StudySettingsEditor
     let backup: DataBackup
+    let serverAddress: ServerAddressEditor
 
     init(api: PracticeAPI, notebookStore: NotebookStore, submissionHandler: SubmissionHandler,
          progressDirectory: URL = FileManager.default.temporaryDirectory.appendingPathComponent("Progress-preview")) {
@@ -23,6 +24,10 @@ final class AppContainer {
         self.settingsEditor = StudySettingsEditor(api: api, onSaved: { await session.refreshToday() })
         let backup = DataBackup(api: api, notebook: notebook, directory: progressDirectory)
         self.backup = backup
+        self.serverAddress = ServerAddressEditor(api: api, onConnected: {
+            await session.refreshToday()
+            await backup.refreshProgressCopy()
+        })
         session.onGraded = { await backup.refreshProgressCopy() }
     }
 
@@ -37,7 +42,7 @@ final class AppContainer {
     static func live() -> AppContainer {
         let api: PracticeAPI = AppConfig.useMockAPI
             ? MockPracticeAPI()
-            : HTTPPracticeAPI(client: APIClient(baseURL: AppConfig.baseURL))
+            : HTTPPracticeAPI(client: APIClient(baseURL: { AppConfig.baseURL }))
         let directory = AppConfig.notebookDirectory
         if AppConfig.resetNotebook {
             try? FileManager.default.removeItem(at: directory)

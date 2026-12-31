@@ -372,3 +372,40 @@ final class DataBackupTests: XCTestCase {
         XCTAssertEqual((copy["cards"] as? [[String: Any]])?.count, 1)
     }
 }
+
+@MainActor
+final class ServerAddressTests: XCTestCase {
+    override func tearDown() {
+        AppConfig.setBaseURL(nil)
+        super.tearDown()
+    }
+
+    func testNormalizeAddsSchemeAndPort() {
+        XCTAssertEqual(ServerAddressEditor.normalize("my-mac.local")?.absoluteString, "http://my-mac.local:8000")
+        XCTAssertEqual(ServerAddressEditor.normalize(" 192.168.4.24 ")?.absoluteString, "http://192.168.4.24:8000")
+        XCTAssertEqual(ServerAddressEditor.normalize("http://10.0.0.5:9000/docs")?.absoluteString, "http://10.0.0.5:9000")
+        XCTAssertNil(ServerAddressEditor.normalize(""))
+        XCTAssertNil(ServerAddressEditor.normalize("my mac"))
+    }
+
+    func testSaveAppliesImmediatelyAndChecks() async {
+        let editor = ServerAddressEditor(api: MockPracticeAPI(latency: .zero))
+        editor.text = "other-mac.local"
+        await editor.saveAndCheck()
+        XCTAssertEqual(AppConfig.baseURL.absoluteString, "http://other-mac.local:8000")
+        XCTAssertEqual(editor.status, .connected)
+        XCTAssertFalse(editor.isDefault)
+        let client = APIClient(baseURL: { AppConfig.baseURL })
+        XCTAssertEqual(client.baseURL.host, "other-mac.local", "the client reads the address per request")
+
+        await editor.resetToDefault()
+        XCTAssertEqual(AppConfig.baseURL, AppConfig.defaultBaseURL)
+        XCTAssertTrue(editor.isDefault)
+    }
+
+    func testUnreachableServerShowsWhy() async {
+        let editor = ServerAddressEditor(api: FailingAPI())
+        await editor.saveAndCheck()
+        guard case .failed = editor.status else { return XCTFail("expected failure, got \(editor.status)") }
+    }
+}

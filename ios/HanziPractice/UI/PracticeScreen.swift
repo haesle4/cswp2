@@ -8,7 +8,8 @@ struct PracticeScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             TopToolbar(canvas: container.canvas, session: container.session,
-                       settingsEditor: container.settingsEditor, backup: container.backup)
+                       settingsEditor: container.settingsEditor, backup: container.backup,
+                       serverAddress: container.serverAddress)
             Divider()
             NotebookView(session: container.session, canvas: container.canvas)
             Divider()

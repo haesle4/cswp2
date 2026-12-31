@@ -5,7 +5,8 @@ struct HTTPPracticeAPI: PracticeAPI {
     let client: APIClient
 
     func next(extra: Bool) async throws -> NextResponse {
-        try await client.get("next", query: extra ? [URLQueryItem(name: "extra", value: "true")] : [])
+        try await client.get("next", query: extra ? [URLQueryItem(name: "extra", value: "true")] : [],
+                             timeout: AppConfig.generateTimeout)
     }
 
     func submitReview(itemId: String, grade: Grade) async throws -> ReviewResponse {

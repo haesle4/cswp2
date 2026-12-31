@@ -13,3 +13,10 @@ protocol PracticeAPI: Sendable {
     /// All study progress (settings, FSRS cards, reviews, items) as the server's JSON, kept as-is for backups.
     func exportProgress() async throws -> Data
 }
+
+extension PracticeAPI {
+    /// Throws if the server can't be reached (used by Session → Mac address → Check).
+    func checkConnection() async throws {
+        _ = try await fetchToday()
+    }
+}

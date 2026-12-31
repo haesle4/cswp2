@@ -6,6 +6,7 @@ struct SessionSettingsView: View {
     @Bindable var editor: StudySettingsEditor
     let today: DailyStats?
     let backup: DataBackup
+    @Bindable var serverAddress: ServerAddressEditor
     @Binding var isPresented: Bool
 
     var body: some View {
@@ -57,9 +58,31 @@ struct SessionSettingsView: View {
         .task { await editor.load() }
     }
 
-    /// Where your data is, and the export button.
+    /// Where your data is, the server address, and the export button.
     private var dataSection: some View {
         VStack(alignment: .leading, spacing: 10) {
+            Divider()
+            Text("Mac address").font(.headline)
+            HStack {
+                TextField("my-mac.local", text: $serverAddress.text)
+                    .textFieldStyle(.roundedBorder)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .keyboardType(.URL)
+                    .onSubmit { Task { await serverAddress.saveAndCheck() } }
+                    .accessibilityIdentifier("server.address")
+                Button("Check") { Task { await serverAddress.saveAndCheck() } }
+                    .disabled(serverAddress.status == .checking)
+            }
+            serverStatus
+            Text("Where the practice server runs. The Mac's name (name.local, see System Settings → General → Sharing) keeps working when its IP address changes. The iPad and Mac must be on the same Wi-Fi.")
+                .font(.footnote).foregroundStyle(.secondary)
+            if !serverAddress.isDefault {
+                Button("Use default (\(ServerAddressEditor.display(AppConfig.defaultBaseURL)))") {
+                    Task { await serverAddress.resetToDefault() }
+                }
+                .font(.footnote)
+            }
             Divider()
             Text("Your data").font(.headline)
             Text("Your notebook is saved on this iPad. A copy of your study progress from the Mac is saved here too, after every grade.")
@@ -86,6 +109,19 @@ struct SessionSettingsView: View {
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 20)
+    }
+
+    @ViewBuilder private var serverStatus: some View {
+        switch serverAddress.status {
+        case .idle: EmptyView()
+        case .checking: ProgressView().controlSize(.small)
+        case .connected:
+            Label("Connected", systemImage: "checkmark.circle.fill").font(.footnote).foregroundStyle(.green)
+                .accessibilityIdentifier("server.status")
+        case .failed(let message):
+            Text(message).font(.footnote).foregroundStyle(.red).lineLimit(3)
+                .accessibilityIdentifier("server.status")
+        }
     }
 
     @ViewBuilder private var status: some View {

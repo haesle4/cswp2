@@ -6,6 +6,7 @@ struct TopToolbar: View {
     let session: PracticeSession
     let settingsEditor: StudySettingsEditor
     let backup: DataBackup
+    let serverAddress: ServerAddressEditor
     @State private var showingSettings = false
 
     var body: some View {
@@ -17,7 +18,7 @@ struct TopToolbar: View {
             }
             .popover(isPresented: $showingSettings, arrowEdge: .top) {
                 SessionSettingsView(editor: settingsEditor, today: session.today, backup: backup,
-                                    isPresented: $showingSettings)
+                                    serverAddress: serverAddress, isPresented: $showingSettings)
             }
 
             Spacer()

@@ -11,7 +11,7 @@ enum APIError: LocalizedError {
         switch self {
         case .server(_, let detail): return detail
         case .unreachable(let url, let err):
-            return "Can't reach the practice server at \(url.absoluteString). Is it running? (\(err.localizedDescription))"
+            return "Can't reach the practice server at \(url.absoluteString). Is it running, and is this device on the same Wi-Fi? Check Session → Mac address. (\(err.localizedDescription))"
         case .decoding(let err): return "Unexpected response from the server: \(err.localizedDescription)"
         case .invalidResponse: return "Invalid response from the server."
         }
@@ -20,19 +20,32 @@ enum APIError: LocalizedError {
 
 /// Small generic JSON-over-HTTP client. Knows nothing about practice; see HTTPPracticeAPI.
 final class APIClient: Sendable {
-    let baseURL: URL
+    private let baseURLProvider: @Sendable () -> URL
     private let session: URLSession
+    private let timeout: TimeInterval
 
-    init(baseURL: URL, timeout: TimeInterval = AppConfig.requestTimeout) {
-        self.baseURL = baseURL
+    /// Read on every request, so a changed server address applies immediately.
+    var baseURL: URL { baseURLProvider() }
+
+    convenience init(baseURL: URL, timeout: TimeInterval = AppConfig.requestTimeout) {
+        self.init(baseURL: { baseURL }, timeout: timeout)
+    }
+
+    init(baseURL: @escaping @Sendable () -> URL, timeout: TimeInterval = AppConfig.requestTimeout) {
+        self.baseURLProvider = baseURL
+        self.timeout = timeout
         let config = URLSessionConfiguration.default
-        config.timeoutIntervalForRequest = timeout
+        config.timeoutIntervalForRequest = max(timeout, AppConfig.generateTimeout)   // per-request values below
         config.waitsForConnectivity = false
         self.session = URLSession(configuration: config)
     }
 
-    func get<Response: Decodable>(_ path: String, query: [URLQueryItem] = []) async throws -> Response {
-        try await send(makeRequest(path, method: "GET", query: query))
+    /// `timeout` overrides the client's default for slow calls.
+    func get<Response: Decodable>(_ path: String, query: [URLQueryItem] = [],
+                                  timeout: TimeInterval? = nil) async throws -> Response {
+        var request = makeRequest(path, method: "GET", query: query)
+        if let timeout { request.timeoutInterval = timeout }
+        return try await send(request)
     }
 
     /// The response body as-is (for snapshots the app stores without decoding).
@@ -51,7 +64,7 @@ final class APIClient: Sendable {
     private func makeRequest(_ path: String, method: String, query: [URLQueryItem] = []) -> URLRequest {
         var components = URLComponents(url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
         if !query.isEmpty { components.queryItems = query }
-        var request = URLRequest(url: components.url!)
+        var request = URLRequest(url: components.url!, timeoutInterval: timeout)
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         return request
@@ -74,6 +87,7 @@ final class APIClient: Sendable {
     }
 
     private func fetch(_ request: URLRequest) async throws -> Data {
+        let baseURL = request.url.flatMap { URL(string: "/", relativeTo: $0)?.absoluteURL } ?? self.baseURL
         let data: Data
         let response: URLResponse
         do {

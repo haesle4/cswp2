@@ -29,10 +29,10 @@ cd ios
 xcodegen generate            # after adding/removing Swift files
 open HanziPractice.xcodeproj
 ```
-- **Simulator:** pick an iPad simulator and press Run. It talks to `localhost:8000`.
+- **Simulator:** pick an iPad simulator and press Run. It talks to `127.0.0.1:8000`.
 - **Real iPad:** connect the iPad, select it as the run destination, and press Run. Signing uses team `39GDW5HDU4` (set in `ios/project.yml`).
   - The first time, enable Developer Mode on the iPad (Settings → Privacy & Security). Then tap **Allow** when the app asks about the local network.
-  - The app talks to `http://192.168.1.188:8000`. If your Mac's IP changes, edit `ios/HanziPractice/Config/AppConfig.swift`. You can also launch with `-backendURL http://<ip>:8000`.
+  - The app finds the Mac by name: `http://Keanes-MacBook-Pro-2.local:8000`, which keeps working when the Mac's IP changes. The iPad and Mac must be on the same Wi-Fi. To use another address, type it in **Session → Mac address** and tap Check (saved on the iPad; e.g. `192.168.4.24` or `other-mac.local`). The default lives in `ios/HanziPractice/Config/AppConfig.swift`.
   - If the macOS firewall is on, allow incoming connections for Python when it asks.
 - **No backend:** add the launch argument `-mockAPI` (Scheme → Run → Arguments) to use canned sentences instead.
 

@@ -34,6 +34,7 @@
 		D4FD61AA2F933CFB56DABB68 /* NotebookPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 307B7C99D0CA266D9510EDB2 /* NotebookPage.swift */; };
 		DA46CA62453D4FC0207EBBCC /* DataBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAC7744DA1B55D6A30C4AF93 /* DataBackup.swift */; };
 		DCDAA438BA55E0A6090EB7D7 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09D515D6D84BFC81444FE56D /* APIClient.swift */; };
+		E09C82BE61190A842DD429B6 /* ServerAddressEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44E1698E8F4C6948243DF3CE /* ServerAddressEditor.swift */; };
 		E81773E19836B7A74B0F780C /* TopToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8B77D411E1AD16D2D942717 /* TopToolbar.swift */; };
 		E9698EFC10B6370CBC4E224E /* HanziPracticeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CA40D6360E4E435A569D5EE /* HanziPracticeApp.swift */; };
 		F0EC36F390237F9CE1D68642 /* PracticeAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA6218E2B080D9D588233014 /* PracticeAPI.swift */; };
@@ -75,6 +76,7 @@
 		366FF7F797C77824AD5C7406 /* HanziPracticeTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HanziPracticeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3A7B6E2FE028B1B7F616165F /* CanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasView.swift; sourceTree = "<group>"; };
 		3F1DB5F9B4DD43DBE5266E6D /* SessionSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionSettingsView.swift; sourceTree = "<group>"; };
+		44E1698E8F4C6948243DF3CE /* ServerAddressEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerAddressEditor.swift; sourceTree = "<group>"; };
 		57730D2EE1CD6D85F340B441 /* NotebookStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotebookStore.swift; sourceTree = "<group>"; };
 		60628899DAB351DBC3CC9725 /* PracticeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeScreen.swift; sourceTree = "<group>"; };
 		707298D23561076340904C58 /* StudySettingsEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudySettingsEditor.swift; sourceTree = "<group>"; };
@@ -246,6 +248,7 @@
 			isa = PBXGroup;
 			children = (
 				7B208F23921912E5BCBDCCF5 /* PracticeSession.swift */,
+				44E1698E8F4C6948243DF3CE /* ServerAddressEditor.swift */,
 				707298D23561076340904C58 /* StudySettingsEditor.swift */,
 				0CD73E5341FBBA11E8C826BE /* SubmissionHandler.swift */,
 			);
@@ -399,6 +402,7 @@
 				4BBD9DF2B9F2C5A78C23092D /* PracticeItem.swift in Sources */,
 				3963EDDA01BE4C1098EC6325 /* PracticeScreen.swift in Sources */,
 				A719DE3D6BC3351C00B24951 /* PracticeSession.swift in Sources */,
+				E09C82BE61190A842DD429B6 /* ServerAddressEditor.swift in Sources */,
 				A079A1EB071A986A719B4B19 /* SessionSettingsView.swift in Sources */,
 				66B92F49CE9C0BB7D809DEEA /* Study.swift in Sources */,
 				1DDAA86C7A119D7B53D7A877 /* StudySettingsEditor.swift in Sources */,
