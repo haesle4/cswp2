@@ -64,6 +64,19 @@ private struct FailingAPI: PracticeAPI {
     func exportProgress() async throws -> Data { throw APIError.invalidResponse }
 }
 
+/// Gives items but can't save grades.
+private struct GradeFailsAPI: PracticeAPI {
+    let inner = MockPracticeAPI(latency: .zero)
+    func next(extra: Bool) async throws -> NextResponse { try await inner.next(extra: extra) }
+    func submitReview(itemId: String, grade: Grade) async throws -> ReviewResponse {
+        throw APIError.server(status: 500, detail: "Database is locked.")
+    }
+    func fetchToday() async throws -> DailyStats { try await inner.fetchToday() }
+    func fetchSettings() async throws -> StudySettings { try await inner.fetchSettings() }
+    func saveSettings(_ s: StudySettings) async throws -> StudySettings { s }
+    func exportProgress() async throws -> Data { Data("{}".utf8) }
+}
+
 private actor RecordingHandler: SubmissionHandler {
     private(set) var received: [PracticeItem] = []
     func handle(_ submission: Submission) async throws { received.append(submission.item) }
@@ -78,7 +91,32 @@ final class PracticeSessionTests: XCTestCase {
         let s = PracticeSession(api: api, notebook: Notebook(store: store), navigator: PageNavigator(),
                                 submissionHandler: handler)
         s.pageSize = CGSize(width: PageLayout.defaultPageSize.width, height: pageHeight)
+        s.generatesAfterGrading = false   // these tests step through by hand; see testGradingMovesOn
         return s
+    }
+
+    func testGradingMovesOnToTheNextQuestion() async {
+        let s = session()
+        s.generatesAfterGrading = true
+        await s.generate(); await s.submit()
+        await s.grade(.good)
+        guard case .prompting = s.phase else { return XCTFail("expected the next question, got \(s.phase)") }
+        XCTAssertEqual(s.notebook.pages[0].entries.map(\.number), [1, 2])
+        XCTAssertEqual(s.notebook.pages[0].entries[0].grade, .good)
+
+        await s.submit()
+        await s.grade(.easy)   // last new word of the day (mock plan = 2)
+        guard case .doneForToday = s.phase else { return XCTFail("expected 'All done', got \(s.phase)") }
+    }
+
+    func testFailedGradeDoesNotMoveOn() async {
+        let s = session(GradeFailsAPI())
+        s.generatesAfterGrading = true
+        await s.generate(); await s.submit()
+        await s.grade(.good)
+        guard case .revealed = s.phase else { return XCTFail("expected to stay revealed, got \(s.phase)") }
+        XCTAssertNotNil(s.gradeError)
+        XCTAssertEqual(s.notebook.pages[0].entries.count, 1)
     }
 
     func testFullLoopAndNextQuestionGoesBelowTheAnswer() async {
@@ -364,6 +402,7 @@ final class DataBackupTests: XCTestCase {
         let session = PracticeSession(api: api, notebook: notebook, navigator: PageNavigator(),
                                       submissionHandler: NoOpSubmissionHandler())
         let backup = DataBackup(api: api, notebook: notebook, directory: tempDir())
+        session.generatesAfterGrading = false
         let saved = expectation(description: "progress copy saved after grading")
         session.onGraded = { await backup.refreshProgressCopy(); saved.fulfill() }
         await session.generate(); await session.submit(); await session.grade(.good)

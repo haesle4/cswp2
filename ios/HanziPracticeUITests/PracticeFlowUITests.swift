@@ -43,14 +43,11 @@ final class PracticeFlowUITests: XCTestCase {
         XCTAssertGreaterThan(answer.frame.minY, page.frame.height * 0.26)
         attach(app, name: "2-revealed")
 
-        app.buttons["Good"].tap()
-        XCTAssertTrue(app.staticTexts["prompt.graded"].waitForExistence(timeout: 5))
-        XCTAssertEqual(progress.label, "Today 1 / 3")
         let firstAnswerBottom = answer.frame.maxY
-
-        // The next question goes on the same page, below the red answer.
-        app.buttons["Generate"].tap()
+        // Grading moves straight on: the next question appears on the same page, below the red answer.
+        app.buttons["Good"].tap()
         XCTAssertTrue(app.buttons["Submit"].waitForEnabled(timeout: 5))
+        XCTAssertEqual(progress.label, "Today 1 / 3")
         XCTAssertEqual(app.staticTexts["prompt.number"].label, "2)")
         XCTAssertEqual(indicator.label, "Page 1 of 1")
         XCTAssertTrue(app.staticTexts["q1.chinese"].exists, "question 1 keeps its red answer")
@@ -58,17 +55,13 @@ final class PracticeFlowUITests: XCTestCase {
         XCTAssertGreaterThan(app.staticTexts["prompt.number"].frame.minY, firstAnswerBottom)
         attach(app, name: "3-second-question")
 
-        // Finish the day (mock plan = 3 new words).
+        // Finish the day (mock plan = 3 new words); grading the last one shows "All done".
         app.buttons["Submit"].tap()
         app.buttons["Easy"].tap()
-        XCTAssertTrue(app.staticTexts["prompt.graded"].waitForExistence(timeout: 5))
-        app.buttons["Generate"].tap()
         XCTAssertTrue(app.buttons["Submit"].waitForEnabled(timeout: 5))
         XCTAssertEqual(app.staticTexts["prompt.number"].label, "3)")
         app.buttons["Submit"].tap()
         app.buttons["Easy"].tap()
-        XCTAssertTrue(app.staticTexts["prompt.graded"].waitForExistence(timeout: 5))
-        app.buttons["Generate"].tap()
         XCTAssertTrue(app.staticTexts["prompt.done"].waitForExistence(timeout: 5))
         attach(app, name: "4-done")
 
@@ -101,6 +94,7 @@ final class PracticeFlowUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(waitForLabel(app.staticTexts["page.indicator"], "Page 1 of 1"))
         XCTAssertEqual(app.staticTexts["prompt.number"].label, "3)")
+        XCTAssertTrue(app.staticTexts["prompt.graded"].exists, "after relaunch the last grade shows again")
         XCTAssertTrue(app.staticTexts["q1.chinese"].exists)
         XCTAssertTrue(app.buttons["Clear page"].waitForEnabled(timeout: 5), "the page's writing was saved")
         attach(app, name: "6-after-relaunch")

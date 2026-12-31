@@ -41,6 +41,8 @@ final class PracticeSession {
     @ObservationIgnored var pageSize = PageLayout.defaultPageSize
     /// Runs in the background after each saved grade (AppContainer uses it to update the progress copy).
     @ObservationIgnored var onGraded: (() async -> Void)?
+    /// After a grade is saved, fetch the next question straight away (below the answer).
+    @ObservationIgnored var generatesAfterGrading = true
 
     @ObservationIgnored private let api: PracticeAPI
     @ObservationIgnored private let submissionHandler: SubmissionHandler
@@ -161,7 +163,7 @@ final class PracticeSession {
         }
     }
 
-    /// Sends the FSRS grade for the revealed item and writes it on the page.
+    /// Sends the FSRS grade for the revealed item, writes it on the page, then moves on to the next question.
     func grade(_ grade: Grade) async {
         guard canGrade, let entry = activeEntry else { return }
         gradeError = nil
@@ -176,7 +178,10 @@ final class PracticeSession {
             if let onGraded { Task { await onGraded() } }
         } catch {
             gradeError = error.localizedDescription
+            activity = .idle
+            return                                  // stay on the grade buttons so it can be retried
         }
         activity = .idle
+        if generatesAfterGrading { await generate() }
     }
 }

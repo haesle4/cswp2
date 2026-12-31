@@ -25,7 +25,10 @@ final class LiveBackendUITests: XCTestCase {
         shot.lifetime = .keepAlways
         add(shot)
 
-        app.buttons["Good"].tap()
-        XCTAssertTrue(app.staticTexts["prompt.graded"].waitForExistence(timeout: 10))
+        let number = app.staticTexts["prompt.number"].label.dropLast()   // "1)" → "1"
+        app.buttons["Good"].tap()   // then the next question loads by itself
+        // Once the next question is the active one, the graded question answers to its q<number> id.
+        let moved = app.staticTexts["q\(number).chinese"].waitForExistence(timeout: 300)
+        XCTAssertTrue(moved || app.staticTexts["prompt.done"].exists, "no next question after grading")
     }
 }

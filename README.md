@@ -1,6 +1,6 @@
 # Hanzi Practice
 
-An iPad app for practicing handwritten Chinese. Tap **Generate** to see an English sentence. Write the Chinese by hand on the page, then tap **Submit** to reveal the correct sentence. Grade yourself (Again / Hard / Good / Easy) and FSRS schedules the word's next review.
+An iPad app for practicing handwritten Chinese. Tap **Generate** to see an English sentence. Write the Chinese by hand on the page, then tap **Submit** to reveal the correct sentence. Grade yourself (Again / Hard / Good / Easy): FSRS schedules the word's next review and the next question appears below the answer.
 
 The page is a notebook, laid out like a worksheet: each question is numbered in black, you write under it in blue, the red answer appears just below your writing, and the next question goes below that. A new page starts when the page is full or a new study day begins (4 am). Swipe with **two fingers** (or use ‹ › at the top) to flip back through every page. One finger and the Pencil always write, on any page. The notebook is saved on the iPad (`Documents/Notebook`).
 
