@@ -5,6 +5,8 @@ struct PracticeItem: Codable, Identifiable, Equatable, Sendable {
     let id: String
     let english: String
     let chinese: String
+    /// Pinyin of the answer, word by word ("Wǒ shì xuésheng."). Empty for items saved before it existed.
+    let pinyin: String
     let targetWords: [String]
     let targets: [TargetWord]
     /// Days until the next review for each grade, keyed "1"..."4".
@@ -13,16 +15,17 @@ struct PracticeItem: Codable, Identifiable, Equatable, Sendable {
     let meta: [String: JSONValue]
 
     enum CodingKeys: String, CodingKey {
-        case id, english, chinese, targets, meta
+        case id, english, chinese, pinyin, targets, meta
         case targetWords = "target_words"
         case gradeIntervals = "grade_intervals"
     }
 
-    init(id: String = UUID().uuidString, english: String, chinese: String, targetWords: [String],
+    init(id: String = UUID().uuidString, english: String, chinese: String, pinyin: String = "", targetWords: [String],
          targets: [TargetWord] = [], gradeIntervals: [String: Double] = [:], meta: [String: JSONValue] = [:]) {
         self.id = id
         self.english = english
         self.chinese = chinese
+        self.pinyin = pinyin
         self.targetWords = targetWords
         self.targets = targets
         self.gradeIntervals = gradeIntervals
@@ -34,6 +37,7 @@ struct PracticeItem: Codable, Identifiable, Equatable, Sendable {
         id = try c.decode(String.self, forKey: .id)
         english = try c.decode(String.self, forKey: .english)
         chinese = try c.decode(String.self, forKey: .chinese)
+        pinyin = try c.decodeIfPresent(String.self, forKey: .pinyin) ?? ""
         targetWords = try c.decodeIfPresent([String].self, forKey: .targetWords) ?? []
         targets = try c.decodeIfPresent([TargetWord].self, forKey: .targets) ?? []
         gradeIntervals = try c.decodeIfPresent([String: Double].self, forKey: .gradeIntervals) ?? [:]

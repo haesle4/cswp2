@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 
 from app.generator import LLMSentenceGenerator
 from app.main import app, get_service
+from app.pinyin import PinyinRomanizer
 from app.service import PracticeService
 from app.srs.models import VocabWord
 from app.srs.planner import DailyPlanner
@@ -75,7 +76,8 @@ class Env:
             generator=LLMSentenceGenerator(self.llm, max_retries=3),
             picker=VariationPicker(rng=random.Random(0)),
             cards=self.store, reviews=self.store, items=self.store, settings=self.store, clock=self.clock,
-            min_known_words=min_known_words, sentences_from_level=sentences_from_level)
+            min_known_words=min_known_words, sentences_from_level=sentences_from_level,
+            romanizer=PinyinRomanizer((w.word, w.pinyin) for w in self.vocab.words))
         app.dependency_overrides[get_service] = lambda: self.service
         self.client = TestClient(app)
 

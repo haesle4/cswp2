@@ -105,3 +105,13 @@ def test_export_has_everything(env):
     assert [(r["word"], r["grade"]) for r in body["reviews"]] == [("我", 3)]
     assert [(x["item"]["id"] == first["id"], x["graded"]) for x in body["items"]] == [(True, True), (False, False)]
     assert body["today"]["done"] == 1
+
+
+def test_next_item_has_pinyin(env):
+    e = env([{"chinese": "我是老师。", "english": "I am a teacher.", "pattern_used": False}])
+    e.client.put("/settings", json={"new_per_day": 3, "start_level": 2})   # HSK 1 known, first word 老师
+    item = e.client.get("/next").json()["item"]
+    assert item["chinese"] == "我是老师。" and item["pinyin"] == "Wǒ shì lǎoshī."
+    e.client.put("/settings", json={"new_per_day": 3, "start_level": 1})
+    e2 = env(sentences_from_level=2)                                        # word prompts get pinyin too
+    assert e2.client.get("/next").json()["item"]["pinyin"] == "Wǒ"

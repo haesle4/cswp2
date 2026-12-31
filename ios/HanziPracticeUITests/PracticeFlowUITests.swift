@@ -41,9 +41,14 @@ final class PracticeFlowUITests: XCTestCase {
         XCTAssertTrue(answer.waitForExistence(timeout: 5))
         // The red answer sits below the writing (the stroke ends at 26% of the window height).
         XCTAssertGreaterThan(answer.frame.minY, page.frame.height * 0.26)
+        // Pinyin goes right under the red answer.
+        let pinyin = app.staticTexts["prompt.pinyin"]
+        XCTAssertTrue(pinyin.exists)
+        XCTAssertEqual(pinyin.label, "Wǒ shì xuésheng.")
+        XCTAssertGreaterThanOrEqual(pinyin.frame.minY, answer.frame.maxY)
         attach(app, name: "2-revealed")
 
-        let firstAnswerBottom = answer.frame.maxY
+        let firstAnswerBottom = pinyin.frame.maxY
         // Grading moves straight on: the next question appears on the same page, below the red answer.
         app.buttons["Good"].tap()
         XCTAssertTrue(app.buttons["Submit"].waitForEnabled(timeout: 5))
