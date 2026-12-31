@@ -3,14 +3,7 @@ LEARNER LEVEL: HSK $level
 
 $known_label (use nothing else):
 $known
-
-REQUESTED VARIETY:
-- Grammar pattern: $pattern_line
-- Topic (if possible): $topic
-- Sentence type: $sentence_type
-- Time frame: $time_frame
-- Subject: $subject
-
+$unseen_rule$variety
 RECENT SENTENCES (do not reuse their structure or opening):
 $recent
 $feedback

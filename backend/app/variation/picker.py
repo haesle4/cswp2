@@ -13,6 +13,7 @@ from ..models import PracticeItem
 from ..srs.known import han_chars
 
 DATA_DIR = Path(__file__).parent
+DIMENSIONS = ("pattern", "topic", "sentence_type", "time_frame", "subject")
 
 
 @dataclass(frozen=True)
@@ -34,16 +35,30 @@ class VariationSpec:
     subject: Optional[str]
     level: int
     recent: tuple[str, ...] = ()   # recent Chinese sentences, newest first
+    disabled: frozenset = frozenset()   # dimensions left out of the prompt entirely (see DIMENSIONS)
+
+    def without(self, *dims: str) -> "VariationSpec":
+        """The same spec with these dimensions switched off."""
+        from dataclasses import replace
+        return replace(self, disabled=self.disabled | frozenset(dims))
 
     def as_meta(self) -> dict:
-        return {"pattern_id": self.pattern.id if self.pattern else None, "topic": self.topic,
+        meta = {"pattern_id": self.pattern.id if self.pattern else None, "topic": self.topic,
                 "sentence_type": self.sentence_type, "time_frame": self.time_frame,
                 "subject": self.subject, "level": self.level}
+        for d in self.disabled:   # what the prompt actually asked for
+            meta["pattern_id" if d == "pattern" else d] = None
+        return meta
 
 
 class VariationPicker:
-    def __init__(self, rng: Optional[random.Random] = None, recent_patterns: int = 10, recent_topics: int = 5):
+    def __init__(self, rng: Optional[random.Random] = None, recent_patterns: int = 10, recent_topics: int = 5,
+                 dimensions: Optional[list[str]] = None):
         self.rng = rng or random.Random()
+        unknown = set(dimensions or ()) - set(DIMENSIONS)
+        if unknown:
+            raise ValueError(f"Unknown variation dimensions {sorted(unknown)}; use {list(DIMENSIONS)}")
+        self.disabled = frozenset(DIMENSIONS) - frozenset(DIMENSIONS if dimensions is None else dimensions)
         self.patterns = [Pattern(**p) for p in json.loads((DATA_DIR / "grammar_patterns.json").read_text("utf-8"))]
         dims = json.loads((DATA_DIR / "dimensions.json").read_text("utf-8"))
         self.topics: list[str] = dims["topics"]
@@ -77,4 +92,5 @@ class VariationPicker:
             subject=self.rng.choice(subjects) if subjects else None,
             level=level,
             recent=recent_sentences,
+            disabled=self.disabled,
         )

@@ -10,6 +10,7 @@ from typing import Any
 from .generator import LLMSentenceGenerator, SentenceGenerator
 from .llm.base import LLMClient
 from .llm.ollama import OllamaClient
+from .naturalness import build_naturalness
 from .pinyin import PinyinRomanizer
 from .service import PracticeService
 from .srs import fsrs
@@ -35,14 +36,19 @@ def build_llm(cfg: dict) -> LLMClient:
                             base_url=llm.get("base_url", "http://localhost:11434"),
                             temperature=llm.get("temperature", 0.8),
                             timeout_s=llm.get("timeout_s", 60),
-                            num_ctx=llm.get("num_ctx", 8192))
+                            num_ctx=llm.get("num_ctx", 8192),
+                            think=llm.get("think"))
     raise ValueError(f"Unknown llm.provider {provider!r} in config.json")
 
 
 def build_generator(cfg: dict) -> SentenceGenerator:
     gen = cfg.get("generation", {})
-    return LLMSentenceGenerator(build_llm(cfg), script=gen.get("script", "Simplified"),
-                                max_retries=gen.get("max_retries", 3))
+    llm = build_llm(cfg)
+    return LLMSentenceGenerator(llm, script=gen.get("script", "Simplified"),
+                                max_retries=gen.get("max_retries", 3),
+                                max_unseen_chars=gen.get("max_unseen_chars", 0),
+                                naturalness=build_naturalness(gen.get("naturalness", "off"), llm,
+                                                              gen.get("naturalness_min_score", 4)))
 
 
 def build_scheduler(cfg: dict) -> Scheduler:
@@ -60,8 +66,9 @@ def build_service(cfg: dict | None = None) -> PracticeService:
     planner = DailyPlanner(vocab, cards=store, reviews=store, settings=store, scheduler=scheduler,
                            day_start_hour=cfg.get("srs", {}).get("day_start_hour", 4))
     return PracticeService(planner=planner, scheduler=scheduler, generator=build_generator(cfg),
-                           picker=VariationPicker(), cards=store, reviews=store, items=store, settings=store,
+                           picker=VariationPicker(dimensions=cfg.get("variation", {}).get("dimensions")), cards=store, reviews=store, items=store, settings=store,
                            recent_window=cfg.get("generation", {}).get("recent_window", 10),
                            min_known_words=cfg.get("generation", {}).get("min_known_words", 20),
                            sentences_from_level=cfg.get("generation", {}).get("sentences_from_level", 2),
-                           romanizer=PinyinRomanizer((w.word, w.pinyin) for w in vocab.words))
+                           romanizer=PinyinRomanizer((w.word, w.pinyin) for w in vocab.words),
+                           vocab_scope=cfg.get("generation", {}).get("vocab_scope", "started"))
