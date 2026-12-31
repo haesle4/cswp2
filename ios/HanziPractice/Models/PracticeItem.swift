@@ -49,6 +49,13 @@ struct PracticeItem: Codable, Identifiable, Equatable, Sendable {
     /// The backend couldn't build a sentence from known characters, so this practices the word alone.
     var isWordOnly: Bool { meta["generator"] == .string("word_only") }
     var isNewWord: Bool { targets.first?.isNew ?? false }
+
+    /// The sentence page on Tatoeba when this is a real sentence from there (not written by the model).
+    /// Tatoeba's license (CC BY 2.0 FR) asks for credit, so the answer shows a link to it.
+    var tatoebaURL: URL? {
+        guard meta["generator"] == .string("tatoeba"), case .string(let link)? = meta["source_url"] else { return nil }
+        return URL(string: link)
+    }
 }
 
 struct TargetWord: Codable, Equatable, Sendable {

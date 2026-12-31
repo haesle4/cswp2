@@ -86,6 +86,13 @@ private struct EntryView: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier(id("pinyin"))
                     }
+                    if let source = entry.item.tatoebaURL {
+                        Link("Sentence from Tatoeba", destination: source)
+                            .font(.system(size: PageLayout.creditFontSize))
+                            .foregroundStyle(.secondary)
+                            .padding(.top, PageLayout.creditGap - PageLayout.pinyinGap)
+                            .accessibilityIdentifier(id("credit"))
+                    }
                 }
                 .padding(.horizontal, PageLayout.margin)
                     .offset(y: PageLayout.clampedAnswerTop(entry.answerTop ?? entry.top, pageHeight: pageHeight))
