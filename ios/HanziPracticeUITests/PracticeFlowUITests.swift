@@ -29,13 +29,33 @@ final class PracticeFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Clear page"].isEnabled)
         attach(app, name: "1-prompting")
 
+        let progress = app.staticTexts["today.progress"]
+        XCTAssertEqual(progress.label, "Today 0 / 3")
+
         app.buttons["Submit"].tap()
         XCTAssertTrue(app.staticTexts["prompt.chinese"].waitForExistence(timeout: 5))
         attach(app, name: "2-revealed")
 
+        app.buttons["Good"].tap()
+        XCTAssertTrue(app.staticTexts["prompt.graded"].waitForExistence(timeout: 5))
+        XCTAssertEqual(progress.label, "Today 1 / 3")
+        attach(app, name: "3-graded")
+
+        // Finish the day (mock plan = 3 new words), then see "All done".
+        for _ in 0..<2 {
+            app.buttons["Generate"].tap()
+            XCTAssertTrue(app.buttons["Submit"].waitForEnabled(timeout: 5))
+            app.buttons["Submit"].tap()
+            app.buttons["Easy"].tap()
+            XCTAssertTrue(app.staticTexts["prompt.graded"].waitForExistence(timeout: 5))
+        }
+        app.buttons["Generate"].tap()
+        XCTAssertTrue(app.staticTexts["prompt.done"].waitForExistence(timeout: 5))
+        attach(app, name: "4-done")
+
         app.buttons["Session"].tap()
-        XCTAssertTrue(app.staticTexts["Study words"].waitForExistence(timeout: 5))
-        attach(app, name: "3-session-menu")
+        XCTAssertTrue(app.staticTexts["Study plan"].waitForExistence(timeout: 5))
+        attach(app, name: "5-session-menu")
     }
 
     private func attach(_ app: XCUIApplication, name: String) {
@@ -43,5 +63,16 @@ final class PracticeFlowUITests: XCTestCase {
         a.name = name
         a.lifetime = .keepAlways
         add(a)
+    }
+}
+
+private extension XCUIElement {
+    func waitForEnabled(timeout: TimeInterval) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if exists && isEnabled { return true }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+        }
+        return false
     }
 }

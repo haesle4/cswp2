@@ -7,11 +7,12 @@ struct PracticeScreen: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TopToolbar(canvas: container.canvas, wordEditor: container.wordEditor)
+            TopToolbar(canvas: container.canvas, settingsEditor: container.settingsEditor,
+                       today: container.session.today)
             Divider()
             ZStack(alignment: .top) {
                 CanvasView(controller: container.canvas)
-                PromptCard(phase: container.session.phase)
+                PromptCard(session: container.session)
                     .padding(.top, 16)
                     .padding(.horizontal, 16)
             }
@@ -19,6 +20,7 @@ struct PracticeScreen: View {
             BottomActionBar(session: container.session)
         }
         .background(Color.white)
+        .task { await container.session.start() }
     }
 }
 

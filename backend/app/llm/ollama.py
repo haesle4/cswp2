@@ -9,11 +9,12 @@ from .base import LLMError
 
 class OllamaClient:
     def __init__(self, model: str, base_url: str = "http://localhost:11434",
-                 temperature: float = 0.8, timeout_s: float = 60):
+                 temperature: float = 0.8, timeout_s: float = 60, num_ctx: int = 8192):
         self.model = model
         self.base_url = base_url.rstrip("/")
         self.temperature = temperature
         self.timeout_s = timeout_s
+        self.num_ctx = num_ctx   # Ollama's default (2048) would truncate the allowed-character list
         self.name = f"ollama:{model}"
 
     def complete_json(self, system: str, user: str, schema: dict[str, Any]) -> dict[str, Any]:
@@ -23,7 +24,7 @@ class OllamaClient:
                          {"role": "user", "content": user}],
             "format": schema,
             "stream": False,
-            "options": {"temperature": self.temperature},
+            "options": {"temperature": self.temperature, "num_ctx": self.num_ctx},
         }
         try:
             r = httpx.post(f"{self.base_url}/api/chat", json=payload, timeout=self.timeout_s)

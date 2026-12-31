@@ -7,13 +7,15 @@ final class AppContainer {
     let api: PracticeAPI
     let canvas: CanvasController
     let session: PracticeSession
-    let wordEditor: WordListEditor
+    let settingsEditor: StudySettingsEditor
 
     init(api: PracticeAPI, submissionHandler: SubmissionHandler) {
         self.api = api
-        self.canvas = CanvasController()
-        self.session = PracticeSession(api: api, canvas: canvas, submissionHandler: submissionHandler)
-        self.wordEditor = WordListEditor(api: api)
+        let canvas = CanvasController()
+        let session = PracticeSession(api: api, canvas: canvas, submissionHandler: submissionHandler)
+        self.canvas = canvas
+        self.session = session
+        self.settingsEditor = StudySettingsEditor(api: api, onSaved: { await session.refreshToday() })
     }
 
     /// The real app. Launch with `-mockAPI` to run without a backend.

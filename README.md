@@ -1,6 +1,8 @@
 # Hanzi Practice
 
-An iPad app for practicing handwritten Chinese. Tap **Generate** to see an English sentence. Write the Chinese by hand on the page, then tap **Submit** to reveal the correct sentence.
+An iPad app for practicing handwritten Chinese. Tap **Generate** to see an English sentence. Write the Chinese by hand on the page, then tap **Submit** to reveal the correct sentence. Grade yourself (Again / Hard / Good / Easy) and FSRS schedules the word's next review.
+
+Each day's plan is the words FSRS says are due, plus a set number of new **HSK 3.0** words (levels 1–4, 3,181 words, most common first). Sentences only use characters from words you've already started, plus the word being tested. When that's impossible (early on), the prompt is the word itself.
 
 ```
 iPad app (SwiftUI + PencilKit)  ──HTTP/JSON──▶  backend/ (FastAPI on your Mac)  ──▶  Ollama (qwen2.5)
@@ -38,30 +40,44 @@ cd ios && xcodebuild test -project HanziPractice.xcodeproj -scheme HanziPractice
 ```
 Live end-to-end UI test: see `ios/HanziPracticeUITests/LiveBackendUITests.swift`.
 
-## API (v1)
-| Method | Path | Response |
+## API
+| Method | Path | Body → Response |
 |---|---|---|
-| GET | `/sentence` | `{"id", "english", "chinese", "target_words": [...], "meta": {...}}` |
-| GET / PUT | `/words` | `{"words": ["学校", "喜欢"]}` |
+| GET | `/next?extra=false` | → `{item, today}`. `item` is null when today's plan is finished; `extra=true` gives extra practice |
+| POST | `/reviews` | `{item_id, grade: 1-4}` → `{cards: [{word, due, interval_days, stability, difficulty}], today}` |
+| GET | `/today` | → `{done, total, due_remaining, new_remaining, new_per_day, level_reached, introduced, vocab_total, finished}` |
+| GET / PUT | `/settings` | `{new_per_day, start_level}` |
 | GET | `/health` | `{"ok": true}` |
 
-Errors return `{"detail": "..."}`, and the app shows that message. An empty word list returns **409**, and an LLM failure returns **503**.
+`item` = `{id, english, chinese, target_words, targets: [{word, pinyin, meaning, level, is_new}], grade_intervals: {"1": days, ...}, meta}`.
+Errors return `{"detail": "..."}`, and the app shows that message: unknown item **404**, already graded **409**, LLM unreachable **503**.
+Data lives in `backend/data/practice.db` (SQLite: cards, review log, generated items, settings). Delete it to start over.
 
 ## Where to change what
 Each piece sits behind a small interface. Swaps are wired in one place per side: `backend/app/container.py` and `ios/HanziPractice/App/AppContainer.swift`.
 
 | Change | File |
 |---|---|
-| Prompt wording | `backend/app/prompts/system.md`, `generate.md` (`$words`, `$script`) |
-| Model, temperature, Simplified/Traditional, retries | `backend/config.json` |
+| Prompt wording | `backend/app/prompts/system.md`, `generate.md` (`$word`, `$known`, `$pattern_line`, ...) |
+| Grammar patterns, topics, sentence types, subjects | `backend/app/variation/grammar_patterns.json`, `dimensions.json` (data only) |
+| How variety is chosen | `backend/app/variation/picker.py` |
+| Model, retries, context size, min known words before sentences | `backend/config.json` |
+| FSRS weights, desired retention, day rollover hour | `backend/config.json` → `srs` |
+| FSRS formulas / scheduling | `backend/app/srs/fsrs.py`, `scheduler.py` |
+| Which word comes next, daily counts | `backend/app/srs/planner.py` |
+| Seen-characters rule | `backend/app/srs/known.py` + `LLMSentenceGenerator.validate` in `generator.py` |
+| Word list (HSK data) | `backend/scripts/import_hsk.py` → `backend/app/vocab/hsk30_1-4.json` |
 | Another LLM provider (e.g. hosted Qwen) | new class in `backend/app/llm/` implementing `LLMClient` + `build_llm` in `container.py` |
-| Which words get practiced (FSRS, review history) | new `TermSelector` in `backend/app/selector.py` |
-| What counts as a valid sentence | `LLMSentenceGenerator._validate` in `backend/app/generator.py` |
-| Where the word list is stored | new `WordStore` in `backend/app/store.py` |
+| Storage | `backend/app/store.py` (protocols + `SqliteStore`) |
 | API contract | `backend/app/models.py` ⇄ `ios/HanziPractice/Models/` (keep in sync; put experiments in `meta` first) |
 | What Submit does (upload drawing, grading, FSRS) | new `SubmissionHandler` in `ios/HanziPractice/Session/SubmissionHandler.swift`, wire it in `AppContainer` |
-| Grade buttons / new practice phases | `PracticeSession.Phase` + `UI/PromptCard.swift` |
+| New practice phases | `PracticeSession.Phase` + `UI/PromptCard.swift` |
 | Writing tools (highlighter, colors, eraser mode) | `ios/HanziPractice/Canvas/DrawingTool.swift` |
 | New backend calls | `Services/PracticeAPI.swift` (protocol) + `HTTPPracticeAPI.swift` + `MockPracticeAPI.swift` |
-| More session settings | `UI/SessionSettingsView.swift` (+ a model like `Session/WordListEditor.swift`) |
+| Grade buttons, done state | `UI/PromptCard.swift` (`GradeButtons`) |
+| Today counter | `UI/BottomActionBar.swift` (`TodayProgressView`) |
+| More session settings | `UI/SessionSettingsView.swift` + `Session/StudySettingsEditor.swift` |
 | Backend address | `ios/HanziPractice/Config/AppConfig.swift` |
+
+## Credits
+HSK 3.0 word lists from [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT); definitions from CC-CEDICT. See `backend/app/vocab/LICENSE-hsk-vocabulary.txt`.

@@ -3,7 +3,8 @@ import SwiftUI
 /// Thin strip at the top: session menu on the left, writing tools on the right.
 struct TopToolbar: View {
     let canvas: CanvasController
-    let wordEditor: WordListEditor
+    let settingsEditor: StudySettingsEditor
+    let today: DailyStats?
     @State private var showingSettings = false
 
     var body: some View {
@@ -14,7 +15,7 @@ struct TopToolbar: View {
                 Label("Session", systemImage: "slider.horizontal.3")
             }
             .popover(isPresented: $showingSettings, arrowEdge: .top) {
-                SessionSettingsView(editor: wordEditor, isPresented: $showingSettings)
+                SessionSettingsView(editor: settingsEditor, today: today, isPresented: $showingSettings)
             }
 
             Spacer()

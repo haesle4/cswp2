@@ -1,6 +1,6 @@
 .DS_Store
 backend/.venv/
-backend/data/*.json
+backend/data/
 __pycache__/
 .pytest_cache/
 ios/build/

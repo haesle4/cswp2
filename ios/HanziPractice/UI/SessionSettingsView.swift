@@ -1,24 +1,40 @@
 import SwiftUI
 
-/// Session menu (top-left). v1: the study word list.
+/// Session menu (top-left): how many new HSK words per day, and where to start.
 /// Swap point: add further session parameters as new sections here.
 struct SessionSettingsView: View {
-    @Bindable var editor: WordListEditor
+    @Bindable var editor: StudySettingsEditor
+    let today: DailyStats?
     @Binding var isPresented: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Study words").font(.headline)
-            Text("Separate words with commas.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Study plan").font(.headline)
 
-            TextEditor(text: $editor.text)
-                .font(.title3)
-                .frame(minHeight: 160)
-                .padding(6)
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(.quaternary))
-                .disabled(editor.isBusy)
+            Stepper(value: $editor.settings.newPerDay, in: StudySettings.newPerDayRange) {
+                HStack {
+                    Text("New words per day")
+                    Spacer()
+                    Text("\(editor.settings.newPerDay)").monospacedDigit().foregroundStyle(.secondary)
+                }
+            }
+            .accessibilityIdentifier("settings.newPerDay")
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Start at HSK level")
+                Picker("Start at HSK level", selection: $editor.settings.startLevel) {
+                    ForEach(Array(StudySettings.levels), id: \.self) { Text("HSK \($0)").tag($0) }
+                }
+                .pickerStyle(.segmented)
+                Text("New words come from HSK 3.0, most common first. Levels below the start are skipped.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+
+            if let today {
+                Text("\(today.introduced) of \(today.vocabTotal) words started · reached HSK \(today.levelReached)")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
 
             HStack {
                 status
@@ -33,6 +49,7 @@ struct SessionSettingsView: View {
                 .disabled(editor.isBusy)
             }
         }
+        .disabled(editor.status == .loading)
         .padding(20)
         .frame(width: 420)
         .task { await editor.load() }
@@ -45,7 +62,7 @@ struct SessionSettingsView: View {
         case .failed(let message):
             Text(message).font(.footnote).foregroundStyle(.red).lineLimit(3)
         case .idle:
-            Text("\(editor.wordCount) words").font(.footnote).foregroundStyle(.secondary)
+            EmptyView()
         }
     }
 }

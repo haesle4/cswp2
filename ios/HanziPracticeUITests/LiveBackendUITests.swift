@@ -1,36 +1,31 @@
 import XCTest
 
 /// End-to-end against the real backend + Ollama. Skipped unless requested:
-///   1. start the backend (see README) and set its word list to just 猫:
-///        curl -X PUT localhost:8000/words -H 'content-type: application/json' -d '{"words":["猫"]}'
+///   1. start the backend (see README)
 ///   2. TEST_RUNNER_LIVE_BACKEND=1 xcodebuild test ... -only-testing:HanziPracticeUITests/LiveBackendUITests
+/// Note: this grades one real word in the backend's database.
 final class LiveBackendUITests: XCTestCase {
-    func testRealSentenceUsesStoredWord() throws {
+    func testGenerateSubmitGradeAgainstRealBackend() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["LIVE_BACKEND"] == "1", "set LIVE_BACKEND=1 to run")
         let app = XCUIApplication()
         app.launch()
 
-        // The session menu loads the word list from the backend.
-        app.buttons["Session"].tap()
-        let editor = app.textViews.firstMatch
-        XCTAssertTrue(editor.waitForExistence(timeout: 10))
-        let loaded = NSPredicate(format: "value CONTAINS '猫'")
-        expectation(for: loaded, evaluatedWith: editor)
-        waitForExpectations(timeout: 10)
-        app.buttons["Cancel"].tap()
-
+        XCTAssertTrue(app.staticTexts["today.progress"].waitForExistence(timeout: 10))
         app.buttons["Generate"].tap()
         let english = app.staticTexts["prompt.english"]
-        XCTAssertTrue(english.waitForExistence(timeout: 60), "no sentence; error: \(app.staticTexts["prompt.error"].label)")
+        let done = app.staticTexts["prompt.done"]
+        let appeared = english.waitForExistence(timeout: 120) || done.exists
+        XCTAssertTrue(appeared, "no sentence; error: \(app.staticTexts["prompt.error"].label)")
+        try XCTSkipIf(done.exists, "today's plan is already finished")
 
         app.buttons["Submit"].tap()
-        let chinese = app.staticTexts["prompt.chinese"]
-        XCTAssertTrue(chinese.waitForExistence(timeout: 5))
-        XCTAssertTrue(chinese.label.contains("猫"), "got \(chinese.label)")
+        XCTAssertTrue(app.staticTexts["prompt.chinese"].waitForExistence(timeout: 5))
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "live-revealed \(english.label) | \(app.staticTexts["prompt.chinese"].label)"
+        shot.lifetime = .keepAlways
+        add(shot)
 
-        let a = XCTAttachment(screenshot: app.screenshot())
-        a.name = "live-revealed \(english.label) | \(chinese.label)"
-        a.lifetime = .keepAlways
-        add(a)
+        app.buttons["Good"].tap()
+        XCTAssertTrue(app.staticTexts["prompt.graded"].waitForExistence(timeout: 10))
     }
 }

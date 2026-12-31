@@ -1,16 +1,24 @@
 {
   "data_dir": "data",
-  "selector": "random",
-  "generator": "llm",
+  "vocab_file": "hsk30_1-4.json",
   "llm": {
     "provider": "ollama",
     "base_url": "http://localhost:11434",
     "model": "qwen2.5",
     "temperature": 0.8,
-    "timeout_s": 60
+    "timeout_s": 90,
+    "num_ctx": 8192
   },
   "generation": {
     "script": "Simplified",
-    "max_retries": 3
+    "max_retries": 3,
+    "recent_window": 10,
+    "min_known_words": 20
+  },
+  "srs": {
+    "desired_retention": 0.9,
+    "maximum_interval_days": 36500,
+    "day_start_hour": 4,
+    "w": null
   }
 }

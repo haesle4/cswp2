@@ -8,13 +8,13 @@ import logging
 from fastapi import Depends, FastAPI, HTTPException
 
 from .container import build_service
-from .errors import EmptyWordListError, GenerationError
-from .models import PracticeItem, WordList
+from .errors import AlreadyGradedError, GenerationError, NotFoundError
+from .models import DailyStats, NextResponse, ReviewRequest, ReviewResponse, StudySettings
 from .service import PracticeService
 
 logging.basicConfig(level=logging.INFO)
 
-app = FastAPI(title="Hanzi Practice backend", version="0.1.0")
+app = FastAPI(title="Hanzi Practice backend", version="0.2.0")
 _service: PracticeService | None = None
 
 
@@ -31,21 +31,35 @@ def health() -> dict:
     return {"ok": True}
 
 
-@app.get("/sentence", response_model=PracticeItem)
-def next_sentence(service: PracticeService = Depends(get_service)) -> PracticeItem:
+@app.get("/next", response_model=NextResponse)
+def next_item(extra: bool = False, service: PracticeService = Depends(get_service)) -> NextResponse:
+    """Next practice sentence, or item=null when today's plan is done (pass extra=true for more)."""
     try:
-        return service.next_item()
-    except EmptyWordListError as e:
-        raise HTTPException(status_code=409, detail=str(e))
+        return service.next(extra=extra)
     except GenerationError as e:
         raise HTTPException(status_code=503, detail=str(e))
 
 
-@app.get("/words", response_model=WordList)
-def get_words(service: PracticeService = Depends(get_service)) -> WordList:
-    return WordList(words=service.get_words())
+@app.post("/reviews", response_model=ReviewResponse)
+def post_review(body: ReviewRequest, service: PracticeService = Depends(get_service)) -> ReviewResponse:
+    try:
+        return service.review(body.item_id, body.grade)
+    except NotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except AlreadyGradedError as e:
+        raise HTTPException(status_code=409, detail=str(e))
 
 
-@app.put("/words", response_model=WordList)
-def put_words(body: WordList, service: PracticeService = Depends(get_service)) -> WordList:
-    return WordList(words=service.set_words(body.words))
+@app.get("/today", response_model=DailyStats)
+def get_today(service: PracticeService = Depends(get_service)) -> DailyStats:
+    return service.today()
+
+
+@app.get("/settings", response_model=StudySettings)
+def get_settings(service: PracticeService = Depends(get_service)) -> StudySettings:
+    return service.get_settings()
+
+
+@app.put("/settings", response_model=StudySettings)
+def put_settings(body: StudySettings, service: PracticeService = Depends(get_service)) -> StudySettings:
+    return service.save_settings(body)

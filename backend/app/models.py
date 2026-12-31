@@ -3,25 +3,66 @@
 If you change a model here, update its mirror in ios/HanziPractice/Models/.
 New, experimental data goes in `meta` first, so old app builds keep decoding.
 """
-from typing import Any
+from datetime import datetime
+from typing import Any, Optional
 
-from pydantic import BaseModel, Field, field_validator
-
-from .words import normalize_words
+from pydantic import BaseModel, Field
 
 
-class WordList(BaseModel):
-    words: list[str] = Field(default_factory=list, description="Chinese words/characters being studied")
-
-    @field_validator("words")
-    @classmethod
-    def _normalize(cls, v: list[str]) -> list[str]:
-        return normalize_words(v)
+class TargetWord(BaseModel):
+    word: str
+    pinyin: str = ""
+    meaning: str = ""
+    level: int
+    is_new: bool
 
 
 class PracticeItem(BaseModel):
     id: str
     english: str = Field(description="Prompt shown to the user")
     chinese: str = Field(description="Target answer, revealed on submit")
-    target_words: list[str] = Field(description="Words from the study list this sentence practices")
-    meta: dict[str, Any] = Field(default_factory=dict, description="Free-form extras (generator, model, ...)")
+    target_words: list[str] = Field(description="Study words this sentence practices")
+    targets: list[TargetWord] = Field(default_factory=list)
+    grade_intervals: dict[str, float] = Field(
+        default_factory=dict, description='Days until next review for each grade, {"1": 0.4, ...}')
+    meta: dict[str, Any] = Field(default_factory=dict, description="Free-form extras (generator, model, pattern, ...)")
+
+
+class DailyStats(BaseModel):
+    done: int = Field(description="Words finished today")
+    total: int = Field(description="done + due_remaining + new_remaining")
+    due_remaining: int
+    new_remaining: int
+    new_per_day: int
+    level_reached: int = Field(description="Highest HSK level among started words (or the start level)")
+    introduced: int = Field(description="Words started so far")
+    vocab_total: int
+    finished: bool
+
+
+class NextResponse(BaseModel):
+    item: Optional[PracticeItem] = Field(None, description="null when today's plan is finished")
+    today: DailyStats
+
+
+class ReviewRequest(BaseModel):
+    item_id: str
+    grade: int = Field(ge=1, le=4, description="1=Again, 2=Hard, 3=Good, 4=Easy")
+
+
+class CardState(BaseModel):
+    word: str
+    due: datetime
+    interval_days: float
+    stability: float
+    difficulty: float
+
+
+class ReviewResponse(BaseModel):
+    cards: list[CardState]
+    today: DailyStats
+
+
+class StudySettings(BaseModel):
+    new_per_day: int = Field(10, ge=1, le=50)
+    start_level: int = Field(1, ge=1, le=4)

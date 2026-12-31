@@ -31,28 +31,31 @@ final class APIClient: Sendable {
         self.session = URLSession(configuration: config)
     }
 
-    func get<Response: Decodable>(_ path: String) async throws -> Response {
-        try await send(makeRequest(path, method: "GET"))
+    func get<Response: Decodable>(_ path: String, query: [URLQueryItem] = []) async throws -> Response {
+        try await send(makeRequest(path, method: "GET", query: query))
     }
 
     func put<Body: Encodable, Response: Decodable>(_ path: String, body: Body) async throws -> Response {
-        var request = makeRequest(path, method: "PUT")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode(body)
-        return try await send(request)
+        try await send(makeRequest(path, method: "PUT", body: body))
     }
 
     func post<Body: Encodable, Response: Decodable>(_ path: String, body: Body) async throws -> Response {
-        var request = makeRequest(path, method: "POST")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode(body)
-        return try await send(request)
+        try await send(makeRequest(path, method: "POST", body: body))
     }
 
-    private func makeRequest(_ path: String, method: String) -> URLRequest {
-        var request = URLRequest(url: baseURL.appendingPathComponent(path))
+    private func makeRequest(_ path: String, method: String, query: [URLQueryItem] = []) -> URLRequest {
+        var components = URLComponents(url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
+        if !query.isEmpty { components.queryItems = query }
+        var request = URLRequest(url: components.url!)
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
+        return request
+    }
+
+    private func makeRequest<Body: Encodable>(_ path: String, method: String, body: Body) throws -> URLRequest {
+        var request = makeRequest(path, method: method)
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(body)
         return request
     }
 
