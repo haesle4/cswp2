@@ -5,7 +5,7 @@ from typing import Callable
 
 from .errors import AlreadyGradedError, NotFoundError
 from .generator import SentenceGenerator, word_only_item
-from .models import (CardState, DailyStats, ExportedItem, NextResponse, PracticeItem, ProgressExport,
+from .models import (CardState, DailyStats, ExportedItem, NextResponse, PracticeItem, Progress, ProgressExport,
                      ReviewResponse, StudySettings, TargetWord)
 from .pinyin import Romanizer
 from .srs.known import allowed_chars
@@ -96,6 +96,9 @@ class PracticeService:
 
     def save_settings(self, s: StudySettings) -> StudySettings:
         return self.settings.save_settings(s)
+
+    def progress(self) -> Progress:
+        return self.planner.progress()
 
     def export(self) -> ProgressExport:
         """A full snapshot of the learner's progress (the iPad keeps a copy and puts it in backups)."""

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone, tzinfo
 from typing import Callable, Optional
 
-from ..models import DailyStats
+from ..models import DailyStats, LevelProgress, Progress
 from ..store import CardStore, ReviewStore, SettingsStore
 from ..vocab.loader import Vocabulary
 from .models import Card, VocabWord
@@ -72,6 +72,19 @@ class DailyPlanner:
             introduced=len(cards), vocab_total=len(self.vocab),
             finished=not due_words and new_remaining == 0,
         )
+
+    def progress(self, learned_days: int = 21) -> Progress:
+        """Per HSK level: words started, and words well learned (next review >= learned_days away)."""
+        start_level = self.settings.get_settings().start_level
+        cards = {c.word: c for c in self.cards.all_cards()}
+        levels = []
+        for level in sorted({w.level for w in self.vocab.words}):
+            words = [w.word for w in self.vocab.words if w.level == level]
+            mine = [cards[w] for w in words if w in cards]
+            learned = sum(1 for c in mine if not c.is_new and self.scheduler.interval(c.stability) >= learned_days)
+            levels.append(LevelProgress(level=level, total=len(words), started=len(mine), learned=learned,
+                                        skipped=level < start_level))
+        return Progress(levels=levels, learned_days=learned_days)
 
     def next_target(self, extra: bool = False, now: Optional[datetime] = None) -> Optional[Target]:
         now = now or self.clock()

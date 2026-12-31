@@ -3,6 +3,18 @@ import XCTest
 /// Smoke test of the core loop. Runs offline with the mock API.
 /// To run against the real backend instead, remove "-mockAPI" (backend must be running).
 final class PracticeFlowUITests: XCTestCase {
+    func testProgressPopoverShowsEveryLevel() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-mockAPI", "-resetNotebook"]
+        app.launch()
+        app.buttons["toolbar.progress"].tap()
+        let hsk1 = app.descendants(matching: .any)["progress.level1"]
+        XCTAssertTrue(hsk1.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["progress.level4"].exists)
+        XCTAssertTrue(hsk1.label.contains("0 of 500 started"), hsk1.label)
+        attach(app, name: "progress")
+    }
+
     func testGenerateWriteSubmitReveal() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-mockAPI", "-resetNotebook"]

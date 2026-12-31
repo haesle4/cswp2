@@ -115,3 +115,20 @@ def test_next_item_has_pinyin(env):
     e.client.put("/settings", json={"new_per_day": 3, "start_level": 1})
     e2 = env(sentences_from_level=2)                                        # word prompts get pinyin too
     assert e2.client.get("/next").json()["item"]["pinyin"] == "Wǒ"
+
+
+def test_progress_per_level(env):
+    from app.srs.models import Card
+    e = env()
+    e.store.save_card(Card("我", 1, stability=40.0, difficulty=5.0, due=e.clock(), reps=3))   # well learned
+    e.store.save_card(Card("你", 1, stability=2.0, difficulty=5.0, due=e.clock(), reps=1))    # learning
+    e.store.save_card(Card("老师", 2))                                                          # introduced, not yet reviewed
+    body = e.client.get("/progress").json()
+    assert body["learned_days"] == 21
+    assert body["levels"] == [
+        {"level": 1, "total": 5, "started": 2, "learned": 1, "skipped": False},
+        {"level": 2, "total": 2, "started": 1, "learned": 0, "skipped": False},
+        {"level": 3, "total": 1, "started": 0, "learned": 0, "skipped": False},
+    ]
+    e.client.put("/settings", json={"new_per_day": 3, "start_level": 2})
+    assert [l["skipped"] for l in e.client.get("/progress").json()["levels"]] == [True, False, False]
