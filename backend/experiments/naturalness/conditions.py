@@ -4,9 +4,11 @@ from app.variation.picker import DIMENSIONS
 # label -> Ollama model name and options. qwen2.5's default tag is the 7b model.
 MODELS = {
     "qwen2.5:7b": {"model": "qwen2.5", "think": None},
-    "qwen2.5:14b": {"model": "qwen2.5:14b", "think": None},
     "qwen3:8b": {"model": "qwen3:8b", "think": False},   # no hidden reasoning: same job, same speed class
+    # Fits this 18 GB Mac (~15 tokens/s) once memory-heavy apps are closed.
+    "qwen2.5:14b": {"model": "qwen2.5:14b", "think": None},
 }
+DEFAULT_MODELS = ["qwen2.5:7b", "qwen3:8b", "qwen2.5:14b"]
 
 VARIANTS = {
     "baseline": {},

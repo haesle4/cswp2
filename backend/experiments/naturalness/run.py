@@ -17,7 +17,7 @@ from app.srs.models import VocabWord
 from app.variation.picker import VariationPicker, VariationSpec
 from app.vocab.loader import Vocabulary
 
-from .conditions import MODELS, QUICK_SCENARIOS, VARIANTS
+from .conditions import DEFAULT_MODELS, MODELS, QUICK_SCENARIOS, VARIANTS
 
 HERE = Path(__file__).parent
 
@@ -78,9 +78,33 @@ def run_one(llm_client, vocab, patterns, scenario, variant: dict, keep_prompt: b
     return row
 
 
+def battery_percent() -> int | None:
+    """The Mac's battery level, or None without a battery (macOS `pmset`)."""
+    import re
+    import subprocess
+    try:
+        out = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    m = re.search(r"(\d+)%", out)
+    return int(m.group(1)) if m else None
+
+
+def wait_for_battery(low: int = 15, resume: int = 30):
+    """macOS throttles the GPU ~10x on a nearly empty battery, which would make timings meaningless.
+    Below `low`%, pause until the battery is back to `resume`%."""
+    level = battery_percent()
+    if level is None or level >= low:
+        return
+    print(f"battery at {level}%: pausing until {resume}% (the Mac slows down a lot on low battery)", flush=True)
+    while (level := battery_percent()) is not None and level < resume:
+        time.sleep(120)
+    print(f"battery at {level}%: resuming", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--models", nargs="*", default=list(MODELS))
+    ap.add_argument("--models", nargs="*", default=DEFAULT_MODELS)
     ap.add_argument("--variants", nargs="*", default=list(VARIANTS))
     ap.add_argument("--quick", action="store_true", help="4 scenarios only, to check everything works")
     ap.add_argument("--out", default=None)
@@ -108,6 +132,7 @@ def main():
                     key = f"{label}|{vname}|{sc['id']}"
                     if key in done:
                         continue
+                    wait_for_battery()
                     row = {"key": key, "model": label, "variant": vname, "scenario": sc["id"],
                            "known_size": sc["known_size"], "level": sc["level"], "target": sc["target"]["word"],
                            **run_one(client, vocab, patterns, sc, VARIANTS[vname], keep_prompt=(i == 0))}
