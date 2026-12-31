@@ -23,7 +23,7 @@ class PracticeService:
     def __init__(self, planner: DailyPlanner, scheduler: Scheduler, generator: SentenceGenerator,
                  picker: VariationPicker, cards: CardStore, reviews: ReviewStore, items: ItemStore,
                  settings: SettingsStore, clock: Callable[[], datetime] = utcnow, recent_window: int = 10,
-                 min_known_words: int = 20):
+                 min_known_words: int = 20, sentences_from_level: int = 2):
         self.planner = planner
         self.scheduler = scheduler
         self.generator = generator
@@ -35,6 +35,7 @@ class PracticeService:
         self.clock = clock
         self.recent_window = recent_window
         self.min_known_words = min_known_words   # below this, sentences are near impossible: practice words
+        self.sentences_from_level = sentences_from_level   # below this HSK level, every prompt is the word itself
 
     def today(self) -> DailyStats:
         return self.planner.today(self.clock())
@@ -47,7 +48,11 @@ class PracticeService:
             return NextResponse(item=None, today=today)
 
         known = self.planner.known_words()
-        if len(known) < self.min_known_words:
+        # The learner's level: the highest level started (or skipped), counting a new word about to be introduced.
+        level = max(today.level_reached, target.vocab.level if target.is_new else 0)
+        if level < self.sentences_from_level:
+            item = word_only_item(target.vocab, f"still on HSK {level}; sentences start at HSK {self.sentences_from_level}")
+        elif len(known) < self.min_known_words:
             item = word_only_item(target.vocab, f"fewer than {self.min_known_words} words known")
         else:
             allowed = allowed_chars(known, [target.vocab.word])

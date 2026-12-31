@@ -61,4 +61,5 @@ def build_service(cfg: dict | None = None) -> PracticeService:
     return PracticeService(planner=planner, scheduler=scheduler, generator=build_generator(cfg),
                            picker=VariationPicker(), cards=store, reviews=store, items=store, settings=store,
                            recent_window=cfg.get("generation", {}).get("recent_window", 10),
-                           min_known_words=cfg.get("generation", {}).get("min_known_words", 20))
+                           min_known_words=cfg.get("generation", {}).get("min_known_words", 20),
+                           sentences_from_level=cfg.get("generation", {}).get("sentences_from_level", 2))

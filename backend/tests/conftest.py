@@ -60,7 +60,8 @@ def small_vocab() -> Vocabulary:
 
 
 class Env:
-    def __init__(self, llm_outputs, new_per_day=3, start=datetime(2027, 1, 5, 12, 0, tzinfo=UTC), min_known_words=0):
+    def __init__(self, llm_outputs, new_per_day=3, start=datetime(2027, 1, 5, 12, 0, tzinfo=UTC), min_known_words=0,
+                 sentences_from_level=1):
         self.clock = Clock(start)
         self.store = MemoryStore()
         self.store.settings = self.store.settings.model_copy(update={"new_per_day": new_per_day})
@@ -74,7 +75,7 @@ class Env:
             generator=LLMSentenceGenerator(self.llm, max_retries=3),
             picker=VariationPicker(rng=random.Random(0)),
             cards=self.store, reviews=self.store, items=self.store, settings=self.store, clock=self.clock,
-            min_known_words=min_known_words)
+            min_known_words=min_known_words, sentences_from_level=sentences_from_level)
         app.dependency_overrides[get_service] = lambda: self.service
         self.client = TestClient(app)
 
