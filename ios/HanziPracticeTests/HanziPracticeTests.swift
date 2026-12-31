@@ -33,6 +33,17 @@ final class DecodingTests: XCTestCase {
         XCTAssertEqual(item.pinyin, "")                  // items saved before pinyin existed still load
     }
 
+    func testTatoebaSentenceLinksToItsSource() throws {
+        let json = #"{"id":"a","english":"I have something on.","chinese":"我有一点儿事。","meta":{"generator":"tatoeba","source_id":1234,"source_url":"https://tatoeba.org/en/sentences/show/1234","license":"CC BY 2.0 FR"}}"#
+        let item = try JSONDecoder().decode(PracticeItem.self, from: json.data(using: .utf8)!)
+        XCTAssertEqual(item.tatoebaURL?.absoluteString, "https://tatoeba.org/en/sentences/show/1234")
+        XCTAssertFalse(item.isWordOnly)
+        let written = PracticeItem(english: "I like it.", chinese: "我喜欢。", targetWords: ["喜欢"], meta: ["generator": .string("llm")])
+        XCTAssertNil(written.tatoebaURL)
+        XCTAssertGreaterThan(PageLayout.answerHeight(item, pageWidth: 834),
+                             PageLayout.answerHeight(PracticeItem(english: item.english, chinese: item.chinese, targetWords: []), pageWidth: 834))
+    }
+
     func testPinyinDecodesAndRoundTrips() throws {
         let json = #"{"id":"a","english":"I like it.","chinese":"我喜欢。","pinyin":"Wǒ xǐhuan."}"#
         let item = try JSONDecoder().decode(PracticeItem.self, from: json.data(using: .utf8)!)

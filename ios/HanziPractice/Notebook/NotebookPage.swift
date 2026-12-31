@@ -57,6 +57,9 @@ enum PageLayout {
     static let answerFontSize: CGFloat = 40
     static let pinyinFontSize: CGFloat = 20
     static let pinyinGap: CGFloat = 4               // between the red answer and its pinyin
+    static let creditFontSize: CGFloat = 14         // "Sentence from Tatoeba" under a real sentence
+    static let creditGap: CGFloat = 2
+    static var creditHeight: CGFloat { creditGap + UIFont.systemFont(ofSize: creditFontSize).lineHeight }
 
     /// Used until the page view reports its real size (portrait 11" iPad).
     static let defaultPageSize = CGSize(width: 834, height: 1060)
@@ -65,7 +68,7 @@ enum PageLayout {
     static var newEntryReserve: CGFloat {
         2 * UIFont.systemFont(ofSize: questionFontSize).lineHeight + captionHeight
             + minWritingSpace + answerGap + UIFont.systemFont(ofSize: answerFontSize).lineHeight
-            + pinyinGap + UIFont.systemFont(ofSize: pinyinFontSize).lineHeight
+            + pinyinGap + UIFont.systemFont(ofSize: pinyinFontSize).lineHeight + creditHeight
     }
 
     static func questionText(_ item: PracticeItem) -> String {
@@ -78,11 +81,12 @@ enum PageLayout {
                    width: pageWidth - 2 * margin - numberColumn) + captionHeight
     }
 
-    /// The red answer plus its pinyin line(s).
+    /// The red answer plus its pinyin line(s) and, for a Tatoeba sentence, the credit line.
     static func answerHeight(_ item: PracticeItem, pageWidth: CGFloat) -> CGFloat {
         let width = pageWidth - 2 * margin
         let pinyin = item.pinyin.isEmpty ? 0 : pinyinGap + textHeight(item.pinyin, fontSize: pinyinFontSize, width: width)
-        return textHeight(item.chinese, fontSize: answerFontSize, width: width) + pinyin
+        let credit = item.tatoebaURL == nil ? 0 : creditHeight
+        return textHeight(item.chinese, fontSize: answerFontSize, width: width) + pinyin + credit
     }
 
     /// Just below the learner's writing for this question, and at least `minWritingSpace` under the question.
@@ -100,7 +104,7 @@ enum PageLayout {
     /// Keeps the answer on the page even if the writing reached the bottom.
     static func clampedAnswerTop(_ top: CGFloat, pageHeight: CGFloat) -> CGFloat {
         min(top, max(questionTop, pageHeight - bottomInset - UIFont.systemFont(ofSize: answerFontSize).lineHeight
-                     - pinyinGap - UIFont.systemFont(ofSize: pinyinFontSize).lineHeight))
+                     - pinyinGap - UIFont.systemFont(ofSize: pinyinFontSize).lineHeight - creditHeight))
     }
 
     private static func textHeight(_ text: String, fontSize: CGFloat, width: CGFloat) -> CGFloat {
