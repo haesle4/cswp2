@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from .generator import LLMSentenceGenerator, SentenceGenerator
+from .sentence_bank import CorpusFirstGenerator, SentenceBank
 from .llm.base import LLMClient
 from .llm.ollama import OllamaClient
 from .naturalness import build_naturalness
@@ -44,11 +45,17 @@ def build_llm(cfg: dict) -> LLMClient:
 def build_generator(cfg: dict) -> SentenceGenerator:
     gen = cfg.get("generation", {})
     llm = build_llm(cfg)
-    return LLMSentenceGenerator(llm, script=gen.get("script", "Simplified"),
-                                max_retries=gen.get("max_retries", 3),
-                                max_unseen_chars=gen.get("max_unseen_chars", 0),
-                                naturalness=build_naturalness(gen.get("naturalness", "off"), llm,
-                                                              gen.get("naturalness_min_score", 4)))
+    writer = LLMSentenceGenerator(llm, script=gen.get("script", "Simplified"),
+                                  max_retries=gen.get("max_retries", 3),
+                                  max_unseen_chars=gen.get("max_unseen_chars", 0),
+                                  naturalness=build_naturalness(gen.get("naturalness", "off"), llm,
+                                                                gen.get("naturalness_min_score", 4)))
+    source = gen.get("sentence_source", "llm")
+    if source == "llm":
+        return writer
+    if source == "tatoeba_then_llm":   # real Tatoeba sentences first, the LLM when none fits
+        return CorpusFirstGenerator(SentenceBank.load(), fallback=writer)
+    raise ValueError(f"Unknown generation.sentence_source {source!r}; use 'llm' or 'tatoeba_then_llm'")
 
 
 def build_scheduler(cfg: dict) -> Scheduler:

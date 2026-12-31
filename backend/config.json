@@ -11,6 +11,7 @@
     "think": false
   },
   "generation": {
+    "sentence_source": "tatoeba_then_llm",
     "script": "Simplified",
     "max_retries": 3,
     "recent_window": 10,
@@ -18,7 +19,7 @@
     "sentences_from_level": 2,
     "max_unseen_chars": 0,
     "vocab_scope": "level",
-    "naturalness": "off",
+    "naturalness": "rate",
     "naturalness_min_score": 4
   },
   "variation": {
