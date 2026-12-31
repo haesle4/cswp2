@@ -35,5 +35,9 @@ class Vocabulary:
                 return w
         return None
 
+    def words_below(self, level: int) -> list[VocabWord]:
+        """Every word from the levels below `level`, in study order (the levels a learner skipped as known)."""
+        return [w for w in self.words if w.level < level]
+
     def count_new(self, started: set[str], start_level: int) -> int:
         return sum(1 for w in self.words if w.level >= start_level and w.word not in started)

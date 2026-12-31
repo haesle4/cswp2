@@ -46,7 +46,7 @@ class PracticeService:
         if target is None:
             return NextResponse(item=None, today=today)
 
-        known = self.planner.started_words()
+        known = self.planner.known_words()
         if len(known) < self.min_known_words:
             item = word_only_item(target.vocab, f"fewer than {self.min_known_words} words known")
         else:
