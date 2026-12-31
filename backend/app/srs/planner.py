@@ -95,6 +95,12 @@ class DailyPlanner:
         v = self.vocab.get(card.word) or VocabWord(word=card.word, level=card.level, freq=0)
         return Target(vocab=v, card=card, is_new=False, reason=reason)
 
+    def known_words(self) -> list[str]:
+        """Words a sentence may use: every word below the start level (taken as already known, never
+        scheduled) plus the words actually started, in study order. Follows the current start level."""
+        assumed = [w.word for w in self.vocab.words_below(self.settings.get_settings().start_level)]
+        return list(dict.fromkeys(assumed + self.started_words()))
+
     def started_words(self) -> list[str]:
         """Started words in study order (most common first)."""
         words = {c.word for c in self.cards.all_cards()}

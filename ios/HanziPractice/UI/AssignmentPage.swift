@@ -73,12 +73,21 @@ private struct EntryView: View {
             .offset(y: entry.top)
 
             if entry.revealed {
-                Text(entry.item.chinese)
-                    .font(.system(size: PageLayout.answerFontSize))
-                    .foregroundStyle(AssignmentPage.answerRed)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier(id("chinese"))
-                    .padding(.horizontal, PageLayout.margin)
+                VStack(alignment: .leading, spacing: PageLayout.pinyinGap) {
+                    Text(entry.item.chinese)
+                        .font(.system(size: PageLayout.answerFontSize))
+                        .foregroundStyle(AssignmentPage.answerRed)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier(id("chinese"))
+                    if !entry.item.pinyin.isEmpty {
+                        Text(entry.item.pinyin)
+                            .font(.system(size: PageLayout.pinyinFontSize))
+                            .foregroundStyle(AssignmentPage.answerRed.opacity(0.75))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier(id("pinyin"))
+                    }
+                }
+                .padding(.horizontal, PageLayout.margin)
                     .offset(y: PageLayout.clampedAnswerTop(entry.answerTop ?? entry.top, pageHeight: pageHeight))
                     .transition(.opacity)
             }

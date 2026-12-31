@@ -7,6 +7,7 @@ from .errors import AlreadyGradedError, NotFoundError
 from .generator import SentenceGenerator, word_only_item
 from .models import (CardState, DailyStats, ExportedItem, NextResponse, PracticeItem, ProgressExport,
                      ReviewResponse, StudySettings, TargetWord)
+from .pinyin import Romanizer
 from .srs.known import allowed_chars
 from .srs.models import Card
 from .srs.planner import DailyPlanner
@@ -23,7 +24,8 @@ class PracticeService:
     def __init__(self, planner: DailyPlanner, scheduler: Scheduler, generator: SentenceGenerator,
                  picker: VariationPicker, cards: CardStore, reviews: ReviewStore, items: ItemStore,
                  settings: SettingsStore, clock: Callable[[], datetime] = utcnow, recent_window: int = 10,
-                 min_known_words: int = 20):
+                 min_known_words: int = 20, sentences_from_level: int = 2,
+                 romanizer: Romanizer | None = None):
         self.planner = planner
         self.scheduler = scheduler
         self.generator = generator
@@ -35,6 +37,8 @@ class PracticeService:
         self.clock = clock
         self.recent_window = recent_window
         self.min_known_words = min_known_words   # below this, sentences are near impossible: practice words
+        self.sentences_from_level = sentences_from_level   # below this HSK level, every prompt is the word itself
+        self.romanizer = romanizer   # None = no pinyin
 
     def today(self) -> DailyStats:
         return self.planner.today(self.clock())
@@ -46,14 +50,20 @@ class PracticeService:
         if target is None:
             return NextResponse(item=None, today=today)
 
-        known = self.planner.started_words()
-        if len(known) < self.min_known_words:
+        known = self.planner.known_words()
+        # The learner's level: the highest level started (or skipped), counting a new word about to be introduced.
+        level = max(today.level_reached, target.vocab.level if target.is_new else 0)
+        if level < self.sentences_from_level:
+            item = word_only_item(target.vocab, f"still on HSK {level}; sentences start at HSK {self.sentences_from_level}")
+        elif len(known) < self.min_known_words:
             item = word_only_item(target.vocab, f"fewer than {self.min_known_words} words known")
         else:
             allowed = allowed_chars(known, [target.vocab.word])
             spec = self.picker.pick(today.level_reached, allowed, self.items.recent_items(self.recent_window))
             item = self.generator.generate(target.vocab, spec, allowed, known)
 
+        if self.romanizer is not None:
+            item.pinyin = self.romanizer.romanize(item.chinese)
         v = target.vocab
         item.targets = [TargetWord(word=v.word, pinyin=v.pinyin, meaning=v.meaning, level=v.level, is_new=target.is_new)]
         item.grade_intervals = {str(g): d for g, d in self.scheduler.preview(target.card, now).items()}

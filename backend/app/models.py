@@ -21,6 +21,7 @@ class PracticeItem(BaseModel):
     id: str
     english: str = Field(description="Prompt shown to the user")
     chinese: str = Field(description="Target answer, revealed on submit")
+    pinyin: str = Field("", description="Pinyin of the answer, word by word, shown under it on reveal")
     target_words: list[str] = Field(description="Study words this sentence practices")
     targets: list[TargetWord] = Field(default_factory=list)
     grade_intervals: dict[str, float] = Field(

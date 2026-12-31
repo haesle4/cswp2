@@ -13,7 +13,8 @@
     "script": "Simplified",
     "max_retries": 3,
     "recent_window": 10,
-    "min_known_words": 20
+    "min_known_words": 20,
+    "sentences_from_level": 2
   },
   "srs": {
     "desired_retention": 0.9,

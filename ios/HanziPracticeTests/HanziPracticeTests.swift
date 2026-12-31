@@ -30,6 +30,15 @@ final class DecodingTests: XCTestCase {
         let item = try JSONDecoder().decode(PracticeItem.self, from: json.data(using: .utf8)!)
         XCTAssertTrue(item.isWordOnly)
         XCTAssertEqual(item.targets, [])
+        XCTAssertEqual(item.pinyin, "")                  // items saved before pinyin existed still load
+    }
+
+    func testPinyinDecodesAndRoundTrips() throws {
+        let json = #"{"id":"a","english":"I like it.","chinese":"我喜欢。","pinyin":"Wǒ xǐhuan."}"#
+        let item = try JSONDecoder().decode(PracticeItem.self, from: json.data(using: .utf8)!)
+        XCTAssertEqual(item.pinyin, "Wǒ xǐhuan.")
+        let again = try JSONDecoder().decode(PracticeItem.self, from: JSONEncoder().encode(item))
+        XCTAssertEqual(again, item)
     }
 
     func testReviewRequestEncodesSnakeCase() throws {
@@ -314,6 +323,13 @@ final class PageLayoutTests: XCTestCase {
                                 chinese: "", targetWords: [])
         XCTAssertGreaterThan(PageLayout.questionHeight(long, pageWidth: 834),
                              PageLayout.questionHeight(item, pageWidth: 834))
+    }
+
+    func testPinyinMakesTheAnswerTaller() {
+        let withPinyin = PracticeItem(english: "I am a student.", chinese: "我是学生。", pinyin: "Wǒ shì xuésheng.",
+                                      targetWords: [])
+        XCTAssertGreaterThan(PageLayout.answerHeight(withPinyin, pageWidth: 834),
+                             PageLayout.answerHeight(item, pageWidth: 834) + PageLayout.pinyinFontSize)
     }
 
     func testAnswerStaysOnPage() {

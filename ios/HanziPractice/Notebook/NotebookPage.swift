@@ -55,6 +55,8 @@ enum PageLayout {
 
     static let questionFontSize: CGFloat = 26
     static let answerFontSize: CGFloat = 40
+    static let pinyinFontSize: CGFloat = 20
+    static let pinyinGap: CGFloat = 4               // between the red answer and its pinyin
 
     /// Used until the page view reports its real size (portrait 11" iPad).
     static let defaultPageSize = CGSize(width: 834, height: 1060)
@@ -63,6 +65,7 @@ enum PageLayout {
     static var newEntryReserve: CGFloat {
         2 * UIFont.systemFont(ofSize: questionFontSize).lineHeight + captionHeight
             + minWritingSpace + answerGap + UIFont.systemFont(ofSize: answerFontSize).lineHeight
+            + pinyinGap + UIFont.systemFont(ofSize: pinyinFontSize).lineHeight
     }
 
     static func questionText(_ item: PracticeItem) -> String {
@@ -75,8 +78,11 @@ enum PageLayout {
                    width: pageWidth - 2 * margin - numberColumn) + captionHeight
     }
 
+    /// The red answer plus its pinyin line(s).
     static func answerHeight(_ item: PracticeItem, pageWidth: CGFloat) -> CGFloat {
-        textHeight(item.chinese, fontSize: answerFontSize, width: pageWidth - 2 * margin)
+        let width = pageWidth - 2 * margin
+        let pinyin = item.pinyin.isEmpty ? 0 : pinyinGap + textHeight(item.pinyin, fontSize: pinyinFontSize, width: width)
+        return textHeight(item.chinese, fontSize: answerFontSize, width: width) + pinyin
     }
 
     /// Just below the learner's writing for this question, and at least `minWritingSpace` under the question.
@@ -93,7 +99,8 @@ enum PageLayout {
 
     /// Keeps the answer on the page even if the writing reached the bottom.
     static func clampedAnswerTop(_ top: CGFloat, pageHeight: CGFloat) -> CGFloat {
-        min(top, max(questionTop, pageHeight - bottomInset - UIFont.systemFont(ofSize: answerFontSize).lineHeight))
+        min(top, max(questionTop, pageHeight - bottomInset - UIFont.systemFont(ofSize: answerFontSize).lineHeight
+                     - pinyinGap - UIFont.systemFont(ofSize: pinyinFontSize).lineHeight))
     }
 
     private static func textHeight(_ text: String, fontSize: CGFloat, width: CGFloat) -> CGFloat {

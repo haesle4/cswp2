@@ -3,13 +3,13 @@ import Foundation
 /// Offline PracticeAPI with a tiny deck, for previews, tests and running without the backend.
 /// Behaves like the real planner in miniature: N new words per day, then "done", then extra.
 actor MockPracticeAPI: PracticeAPI {
-    private struct Entry { let word: String; let english: String; let chinese: String }
+    private struct Entry { let word: String; let english: String; let chinese: String; let pinyin: String }
     private let deck: [Entry] = [
-        Entry(word: "我", english: "I am a student.", chinese: "我是学生。"),
-        Entry(word: "喜欢", english: "Do you like eating dumplings?", chinese: "你喜欢吃饺子吗？"),
-        Entry(word: "学校", english: "The school is very big.", chinese: "学校很大。"),
-        Entry(word: "朋友", english: "My friend is a teacher.", chinese: "我的朋友是老师。"),
-        Entry(word: "明天", english: "I will go to Beijing tomorrow.", chinese: "明天我去北京。"),
+        Entry(word: "我", english: "I am a student.", chinese: "我是学生。", pinyin: "Wǒ shì xuésheng."),
+        Entry(word: "喜欢", english: "Do you like eating dumplings?", chinese: "你喜欢吃饺子吗？", pinyin: "Nǐ xǐhuan chī jiǎozi ma?"),
+        Entry(word: "学校", english: "The school is very big.", chinese: "学校很大。", pinyin: "Xuéxiào hěn dà."),
+        Entry(word: "朋友", english: "My friend is a teacher.", chinese: "我的朋友是老师。", pinyin: "Wǒ de péngyou shì lǎoshī."),
+        Entry(word: "明天", english: "I will go to Beijing tomorrow.", chinese: "明天我去北京。", pinyin: "Míngtiān wǒ qù Běijīng."),
     ]
     private var settings = StudySettings(newPerDay: 3, startLevel: 1)
     private var started: [String] = []
@@ -41,7 +41,7 @@ actor MockPracticeAPI: PracticeAPI {
             return NextResponse(item: nil, today: today)
         }
         let item = PracticeItem(
-            english: entry.english, chinese: entry.chinese, targetWords: [entry.word],
+            english: entry.english, chinese: entry.chinese, pinyin: entry.pinyin, targetWords: [entry.word],
             targets: [TargetWord(word: entry.word, pinyin: "", meaning: "", level: 1, isNew: isNew)],
             gradeIntervals: ["1": 0.4, "2": 1.2, "3": 3.2, "4": 15.7],
             meta: ["generator": .string("mock")])
