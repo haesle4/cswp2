@@ -22,9 +22,17 @@ struct FileNotebookStore: NotebookStore {
     private var drawingsDirectory: URL { directory.appendingPathComponent("drawings", isDirectory: true) }
     private func drawingFile(_ id: UUID) -> URL { drawingsDirectory.appendingPathComponent("\(id.uuidString).drawing") }
 
+    /// A file that can't be read (e.g. an older format) is set aside, not overwritten.
     func loadPages() throws -> [NotebookPage] {
         guard FileManager.default.fileExists(atPath: pagesFile.path) else { return [] }
-        return try Self.decoder.decode([NotebookPage].self, from: Data(contentsOf: pagesFile))
+        do {
+            return try Self.decoder.decode([NotebookPage].self, from: Data(contentsOf: pagesFile))
+        } catch {
+            let stamp = Int(Date().timeIntervalSince1970)
+            try? FileManager.default.moveItem(at: pagesFile,
+                                              to: directory.appendingPathComponent("notebook-unreadable-\(stamp).json"))
+            throw error
+        }
     }
 
     func savePages(_ pages: [NotebookPage]) throws {

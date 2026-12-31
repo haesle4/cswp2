@@ -15,10 +15,10 @@ final class PracticeFlowUITests: XCTestCase {
         XCTAssertTrue(english.waitForExistence(timeout: 10))
         XCTAssertFalse(app.staticTexts["prompt.chinese"].exists, "answer must stay hidden until Submit")
 
-        // Draw a stroke in the middle of the page.
+        // Write under the question.
         let page = app.windows.firstMatch
-        let start = page.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.6))
-        let end = page.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.65))
+        let start = page.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.22))
+        let end = page.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.26))
         start.press(forDuration: 0.05, thenDragTo: end)
         let undo = app.buttons["Undo"]
         expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: undo)
@@ -33,40 +33,32 @@ final class PracticeFlowUITests: XCTestCase {
 
         let progress = app.staticTexts["today.progress"]
         XCTAssertEqual(progress.label, "Today 0 / 3")
-
         XCTAssertEqual(app.staticTexts["prompt.number"].label, "1)")
         XCTAssertEqual(indicator.label, "Page 1 of 1")
 
         app.buttons["Submit"].tap()
         let answer = app.staticTexts["prompt.chinese"]
         XCTAssertTrue(answer.waitForExistence(timeout: 5))
-        // The red answer sits below the user's writing (the stroke ends at 65% of the window height).
-        XCTAssertGreaterThan(answer.frame.minY, page.frame.height * 0.65)
+        // The red answer sits below the writing (the stroke ends at 26% of the window height).
+        XCTAssertGreaterThan(answer.frame.minY, page.frame.height * 0.26)
         attach(app, name: "2-revealed")
 
         app.buttons["Good"].tap()
         XCTAssertTrue(app.staticTexts["prompt.graded"].waitForExistence(timeout: 5))
         XCTAssertEqual(progress.label, "Today 1 / 3")
-        attach(app, name: "3-graded")
+        let firstAnswerBottom = answer.frame.maxY
 
-        // Generate turns to a fresh page; flipping back shows page 1 as it was left.
+        // The next question goes on the same page, below the red answer.
         app.buttons["Generate"].tap()
         XCTAssertTrue(app.buttons["Submit"].waitForEnabled(timeout: 5))
         XCTAssertEqual(app.staticTexts["prompt.number"].label, "2)")
-        XCTAssertEqual(indicator.label, "Page 2 of 2")
-        XCTAssertFalse(app.staticTexts["prompt.chinese"].exists)
-        app.buttons["Previous page"].tap()
-        XCTAssertTrue(waitForLabel(app.staticTexts["prompt.number"], "1)"))
-        XCTAssertTrue(app.staticTexts["prompt.chinese"].exists, "old page keeps its red answer")
-        XCTAssertTrue(app.staticTexts["page.caption"].label.hasSuffix("Good"))
-        XCTAssertTrue(app.buttons["Clear page"].isEnabled, "old page keeps its writing")
-        XCTAssertFalse(app.buttons["Submit"].isEnabled)
-        attach(app, name: "4-flipped-back")
-        app.buttons["Next page"].tap()
-        XCTAssertTrue(waitForLabel(app.staticTexts["prompt.number"], "2)"))
-        XCTAssertTrue(app.buttons["Submit"].waitForEnabled(timeout: 5))
+        XCTAssertEqual(indicator.label, "Page 1 of 1")
+        XCTAssertTrue(app.staticTexts["q1.chinese"].exists, "question 1 keeps its red answer")
+        XCTAssertTrue(app.staticTexts["q1.caption"].label.hasSuffix("Good"))
+        XCTAssertGreaterThan(app.staticTexts["prompt.number"].frame.minY, firstAnswerBottom)
+        attach(app, name: "3-second-question")
 
-        // Finish the day (mock plan = 3 new words), then see "All done" on the blank page.
+        // Finish the day (mock plan = 3 new words).
         app.buttons["Submit"].tap()
         app.buttons["Easy"].tap()
         XCTAssertTrue(app.staticTexts["prompt.graded"].waitForExistence(timeout: 5))
@@ -78,25 +70,34 @@ final class PracticeFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["prompt.graded"].waitForExistence(timeout: 5))
         app.buttons["Generate"].tap()
         XCTAssertTrue(app.staticTexts["prompt.done"].waitForExistence(timeout: 5))
-        XCTAssertEqual(indicator.label, "New page")
-        attach(app, name: "5-done")
+        attach(app, name: "4-done")
+
+        // Page turning: the blank page after the last one, and back.
+        let onPageOne = indicator.label == "Page 1 of 1"
+        if onPageOne {
+            app.buttons["Next page"].tap()
+            XCTAssertTrue(waitForLabel(indicator, "New page"))
+            app.buttons["Previous page"].tap()
+        } else {
+            XCTAssertEqual(indicator.label, "New page", "a full page turns over")
+            app.buttons["Previous page"].tap()
+        }
+        XCTAssertTrue(waitForLabel(indicator, "Page 1 of 1"))
+        XCTAssertTrue(app.staticTexts["q2.chinese"].exists)
 
         app.buttons["Session"].tap()
         XCTAssertTrue(app.staticTexts["Study plan"].waitForExistence(timeout: 5))
-        attach(app, name: "6-session-menu")
+        attach(app, name: "5-session-menu")
 
-        // Relaunch: the notebook (pages, answers, handwriting) is still there.
+        // Relaunch: the notebook (questions, answers, handwriting) is still there.
         app.terminate()
         app.launchArguments = ["-mockAPI"]
         app.launch()
-        XCTAssertTrue(waitForLabel(app.staticTexts["page.indicator"], "Page 3 of 3"))
+        XCTAssertTrue(waitForLabel(app.staticTexts["page.indicator"], "Page 1 of 1"))
         XCTAssertEqual(app.staticTexts["prompt.number"].label, "3)")
-        app.buttons["Previous page"].tap()
-        app.buttons["Previous page"].tap()
-        XCTAssertTrue(waitForLabel(app.staticTexts["prompt.number"], "1)"))
-        XCTAssertTrue(app.staticTexts["prompt.chinese"].exists)
-        XCTAssertTrue(app.buttons["Clear page"].waitForEnabled(timeout: 5), "page 1's writing was saved")
-        attach(app, name: "7-after-relaunch")
+        XCTAssertTrue(app.staticTexts["q1.chinese"].exists)
+        XCTAssertTrue(app.buttons["Clear page"].waitForEnabled(timeout: 5), "the page's writing was saved")
+        attach(app, name: "6-after-relaunch")
     }
 
     private func waitForLabel(_ element: XCUIElement, _ label: String, timeout: TimeInterval = 5) -> Bool {

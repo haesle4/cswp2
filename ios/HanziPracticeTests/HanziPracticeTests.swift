@@ -72,12 +72,15 @@ private actor RecordingHandler: SubmissionHandler {
 final class PracticeSessionTests: XCTestCase {
     private func session(_ api: PracticeAPI = MockPracticeAPI(latency: .zero, newPerDay: 2),
                          store: NotebookStore = InMemoryNotebookStore(),
-                         handler: SubmissionHandler = NoOpSubmissionHandler()) -> PracticeSession {
-        PracticeSession(api: api, notebook: Notebook(store: store), navigator: PageNavigator(),
-                        submissionHandler: handler)
+                         handler: SubmissionHandler = NoOpSubmissionHandler(),
+                         pageHeight: CGFloat = PageLayout.defaultPageSize.height) -> PracticeSession {
+        let s = PracticeSession(api: api, notebook: Notebook(store: store), navigator: PageNavigator(),
+                                submissionHandler: handler)
+        s.pageSize = CGSize(width: PageLayout.defaultPageSize.width, height: pageHeight)
+        return s
     }
 
-    func testFullLoopGenerateSubmitGrade() async {
+    func testFullLoopAndNextQuestionGoesBelowTheAnswer() async {
         let handler = RecordingHandler()
         let s = session(handler: handler)
         await s.start()
@@ -87,37 +90,84 @@ final class PracticeSessionTests: XCTestCase {
         await s.generate()
         guard case .prompting(let item) = s.phase else { return XCTFail("expected prompting, got \(s.phase)") }
         XCTAssertFalse(s.canGrade)
-        XCTAssertEqual(s.notebook.pages.map(\.number), [1])
+        XCTAssertEqual(s.activeEntry?.number, 1)
+        XCTAssertEqual(s.activeEntry?.top, Double(PageLayout.questionTop))
         XCTAssertEqual(s.navigator.index, 0)
 
         await s.submit()
         XCTAssertEqual(s.phase, .revealed(item))
         XCTAssertTrue(s.canGrade)
-        XCTAssertEqual(s.activePage?.answerTop, Double(PageLayout.minAnswerTop))   // blank page → under the question
         let received = await handler.received
         XCTAssertEqual(received, [item])
+        let first = s.activeEntry!
+        XCTAssertGreaterThan(first.answerTop!, first.top + Double(PageLayout.minWritingSpace))
 
         await s.grade(.good)
         XCTAssertEqual(s.phase, .graded(item, .good, nextReviewDays: 3.2))
-        XCTAssertEqual(s.activePage?.grade, .good)
+        XCTAssertEqual(s.activeEntry?.grade, .good)
         XCTAssertEqual(s.today?.done, 1)
         XCTAssertTrue(s.generateIsPrimary)
 
-        await s.generate()   // turns to a fresh page numbered 2
-        XCTAssertEqual(s.notebook.pages.map(\.number), [1, 2])
+        await s.generate()   // same page, below the red answer
+        XCTAssertEqual(s.notebook.pages.count, 1)
+        XCTAssertEqual(s.notebook.pages[0].entries.map(\.number), [1, 2])
+        XCTAssertGreaterThan(s.activeEntry!.top, first.answerTop!)
+        XCTAssertEqual(s.navigator.index, 0)
+        XCTAssertNil(s.pendingSlot)
+    }
+
+    func testFullPageTurnsToANewPage() async {
+        let s = session(pageHeight: 520)   // room for one question only
+        await s.generate(); await s.submit(); await s.grade(.good)
+        await s.generate()
+        XCTAssertEqual(s.notebook.pages.map(\.entries.count), [1, 1])
+        XCTAssertEqual(s.activeEntry?.number, 2)
+        XCTAssertEqual(s.activeEntry?.top, Double(PageLayout.questionTop))
         XCTAssertEqual(s.navigator.index, 1)
     }
 
-    func testOldPagesKeepTheirAnswerAndGradeAndCannotBeResubmitted() async {
+    func testNewStudyDayStartsANewPage() {
+        let yesterday = Date().addingTimeInterval(-26 * 3600)
+        let entry = NotebookEntry(number: 7, item: PracticeItem(english: "a", chinese: "一", targetWords: []),
+                                  createdAt: yesterday, top: Double(PageLayout.questionTop))
+        let notebook = Notebook(store: InMemoryNotebookStore(pages: [NotebookPage(createdAt: yesterday, entries: [entry])]))
+        XCTAssertEqual(notebook.nextSlot(pageSize: PageLayout.defaultPageSize), .newPage)
+        notebook.add(PracticeItem(english: "b", chinese: "二", targetWords: []), at: .newPage)
+        XCTAssertEqual(notebook.activeEntry?.number, 8, "numbering continues across days")
+        guard case .below = notebook.nextSlot(pageSize: PageLayout.defaultPageSize) else {
+            return XCTFail("same day, room left: should stack")
+        }
+    }
+
+    func testAnswerGoesBelowThisQuestionsWritingOnly() async {
         let s = session()
+        await s.generate(); await s.submit(); await s.grade(.good)
+        await s.generate()
+        let page = s.notebook.pages[0].id
+        let second = s.activeEntry!
+        // A stroke under the second question; the first question's area is above it.
+        let y = CGFloat(second.top) + 150
+        let stroke = PKStroke(ink: PKInk(.pen, color: .blue), path: PKStrokePath(controlPoints: [
+            PKStrokePoint(location: CGPoint(x: 100, y: y), timeOffset: 0, size: CGSize(width: 5, height: 5),
+                          opacity: 1, force: 1, azimuth: 0, altitude: .pi / 2),
+            PKStrokePoint(location: CGPoint(x: 300, y: y + 20), timeOffset: 0.1, size: CGSize(width: 5, height: 5),
+                          opacity: 1, force: 1, azimuth: 0, altitude: .pi / 2),
+        ], creationDate: Date()))
+        s.notebook.setDrawing(PKDrawing(strokes: [stroke]), for: page)
+        await s.submit()
+        XCTAssertGreaterThan(s.activeEntry!.answerTop!, Double(y + 20))
+    }
+
+    func testOldPagesKeepTheirAnswerAndGradeAndCannotBeResubmitted() async {
+        let s = session(pageHeight: 520)
         await s.generate(); await s.submit(); await s.grade(.hard)
         await s.generate()
         s.turnPage(.back)
         XCTAssertEqual(s.navigator.index, 0)
         XCTAssertFalse(s.isViewingActivePage)
-        XCTAssertFalse(s.canSubmit, "Submit acts on the newest page only")
-        XCTAssertTrue(s.notebook.pages[0].revealed)
-        XCTAssertEqual(s.notebook.pages[0].grade, .hard)
+        XCTAssertFalse(s.canSubmit, "Submit acts on the newest question only")
+        XCTAssertTrue(s.notebook.pages[0].entries[0].revealed)
+        XCTAssertEqual(s.notebook.pages[0].entries[0].grade, .hard)
 
         s.turnPage(.forward); s.turnPage(.forward)
         XCTAssertEqual(s.navigator.index, 2, "the blank page after the last one")
@@ -132,8 +182,8 @@ final class PracticeSessionTests: XCTestCase {
         await first.generate(); await first.submit()   // revealed, not graded yet
 
         let relaunched = session(store: store)
-        XCTAssertEqual(relaunched.notebook.pages.map(\.number), [1, 2])
-        XCTAssertEqual(relaunched.navigator.index, 1, "opens at the last page")
+        XCTAssertEqual(relaunched.notebook.pages.first?.entries.map(\.number), [1, 2])
+        XCTAssertEqual(relaunched.navigator.index, 0, "opens at the last page")
         guard case .revealed = relaunched.phase else { return XCTFail("expected revealed, got \(relaunched.phase)") }
         XCTAssertTrue(relaunched.canGrade)
     }
@@ -146,13 +196,13 @@ final class PracticeSessionTests: XCTestCase {
         await s.generate()
         guard case .doneForToday(let stats) = s.phase else { return XCTFail("expected done, got \(s.phase)") }
         XCTAssertTrue(stats.finished)
-        XCTAssertEqual(s.notebook.pages.count, 2, "'All done' is not a page")
-        XCTAssertEqual(s.navigator.index, 2)
+        XCTAssertEqual(s.notebook.pages[0].entries.count, 2, "'All done' is not a question")
+        guard case .below = s.pendingSlot else { return XCTFail("'All done' shows below the last answer") }
 
         await s.generate()   // after "done", Generate asks for extra practice
         guard case .prompting(let extra) = s.phase else { return XCTFail("expected extra item, got \(s.phase)") }
         XCTAssertFalse(extra.isNewWord)
-        XCTAssertEqual(s.activePage?.number, 3)
+        XCTAssertEqual(s.activeEntry?.number, 3)
     }
 
     func testCannotGradeBeforeReveal() async {
@@ -177,43 +227,57 @@ final class NotebookStoreTests: XCTestCase {
         let store = FileNotebookStore(directory: dir)
         XCTAssertEqual(try store.loadPages(), [])
 
-        var page = NotebookPage(number: 1, item: PracticeItem(english: "Hello.", chinese: "你好。", targetWords: ["你好"],
-                                                              meta: ["generator": .string("llm")]))
-        page.revealed = true
-        page.answerTop = 212
-        page.grade = .good
+        var entry = NotebookEntry(number: 1, item: PracticeItem(english: "Hello.", chinese: "你好。", targetWords: ["你好"],
+                                                                meta: ["generator": .string("llm")]),
+                                  createdAt: Date(timeIntervalSince1970: 1_800_000_000), top: 28)   // whole seconds: ISO 8601 in the file
+        entry.revealed = true
+        entry.answerTop = 212
+        entry.grade = .good
+        let page = NotebookPage(createdAt: Date(timeIntervalSince1970: 1_800_000_000), entries: [entry])
         try store.savePages([page])
         try store.saveDrawing(Data([1, 2, 3]), for: page.id)
 
         let reopened = FileNotebookStore(directory: dir)
         let loaded = try reopened.loadPages()
         XCTAssertEqual(loaded.map(\.id), [page.id])
-        XCTAssertEqual(loaded.first?.item, page.item)
-        XCTAssertEqual(loaded.first?.grade, .good)
-        XCTAssertEqual(loaded.first?.answerTop, 212)
+        XCTAssertEqual(loaded.first?.entries, [entry])
         XCTAssertEqual(try reopened.loadDrawing(for: page.id), Data([1, 2, 3]))
         XCTAssertNil(try reopened.loadDrawing(for: UUID()))
     }
 
-    @MainActor
-    func testNumbersContinueAndDrawingsAreSaved() {
-        let store = InMemoryNotebookStore()
-        let notebook = Notebook(store: store)
-        let a = notebook.addPage(for: PracticeItem(english: "a", chinese: "一", targetWords: []))
-        let b = notebook.addPage(for: PracticeItem(english: "b", chinese: "二", targetWords: []))
-        XCTAssertEqual([a.number, b.number], [1, 2])
-
-        notebook.setDrawing(PKDrawing(), for: a.id)
-        XCTAssertNotNil(try store.loadDrawing(for: a.id))
-        XCTAssertEqual(Notebook(store: store).pages.count, 2)
+    func testUnreadableFileIsSetAsideNotOverwritten() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = FileNotebookStore(directory: dir)
+        try Data("[{\"old\":true}]".utf8).write(to: dir.appendingPathComponent("notebook.json"))
+        XCTAssertThrowsError(try store.loadPages())
+        let files = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+        XCTAssertTrue(files.contains { $0.hasPrefix("notebook-unreadable-") })
+        XCTAssertEqual(try store.loadPages(), [])
     }
 }
 
 final class PageLayoutTests: XCTestCase {
-    func testAnswerGoesBelowWritingAndStaysOnPage() {
-        XCTAssertEqual(PageLayout.answerTop(below: nil), PageLayout.minAnswerTop)
-        XCTAssertEqual(PageLayout.answerTop(below: CGRect(x: 0, y: 200, width: 100, height: 300)),
-                       500 + PageLayout.answerGap)
-        XCTAssertEqual(PageLayout.clampedAnswerTop(2000, pageHeight: 900), 900 - PageLayout.answerBottomInset)
+    private let item = PracticeItem(english: "I am a student.", chinese: "我是学生。", targetWords: [])
+
+    func testAnswerGoesBelowWritingAndQuestion() {
+        let entry = NotebookEntry(number: 1, item: item, top: 28)
+        let width = PageLayout.defaultPageSize.width
+        let bare = PageLayout.answerTop(for: entry, writingBottom: nil, pageWidth: width)
+        XCTAssertGreaterThan(bare, 28 + PageLayout.minWritingSpace)
+        XCTAssertEqual(PageLayout.answerTop(for: entry, writingBottom: 600, pageWidth: width), 600 + PageLayout.answerGap)
+        XCTAssertGreaterThan(PageLayout.nextEntryTop(after: entry, writingBottom: 600, pageWidth: width),
+                             600 + PageLayout.answerGap + 40)
+    }
+
+    func testLongQuestionsAreTaller() {
+        let long = PracticeItem(english: String(repeating: "This is a rather long sentence. ", count: 4),
+                                chinese: "", targetWords: [])
+        XCTAssertGreaterThan(PageLayout.questionHeight(long, pageWidth: 834),
+                             PageLayout.questionHeight(item, pageWidth: 834))
+    }
+
+    func testAnswerStaysOnPage() {
+        XCTAssertLessThan(PageLayout.clampedAnswerTop(2000, pageHeight: 900), 900)
     }
 }

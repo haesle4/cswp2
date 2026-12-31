@@ -58,6 +58,7 @@ private struct PageStrip: View {
         .frame(width: pageSize.width, height: pageSize.height, alignment: .topLeading)
         .offset(x: -CGFloat(current) * stride)
         .animation(.easeInOut(duration: 0.35), value: current)
+        .onChange(of: pageSize, initial: true) { _, size in session.pageSize = size }
     }
 
     @ViewBuilder private func sheetView(_ sheet: Sheet, isCurrent: Bool) -> some View {
@@ -66,15 +67,10 @@ private struct PageStrip: View {
             ZStack(alignment: .topLeading) {
                 CanvasView(controller: canvas, pageID: page.id, isCurrent: isCurrent,
                            onTurn: { session.turnPage($0) })
-                AssignmentPage(page: page, pendingGrade: pendingGrade(for: page), isCurrent: isCurrent)
+                AssignmentPage(page: page, session: session, isLastPage: page.id == session.notebook.pages.last?.id)
             }
         case .blank:
             BlankPage(session: session, isCurrent: isCurrent)
         }
-    }
-
-    private func pendingGrade(for page: NotebookPage) -> Grade? {
-        if case .grading(let g) = session.activity, page.id == session.activePage?.id { return g }
-        return nil
     }
 }
