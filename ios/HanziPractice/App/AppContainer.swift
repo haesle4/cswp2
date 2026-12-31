@@ -11,6 +11,7 @@ final class AppContainer {
     let settingsEditor: StudySettingsEditor
     let backup: DataBackup
     let serverAddress: ServerAddressEditor
+    let progress: ProgressLoader
 
     init(api: PracticeAPI, notebookStore: NotebookStore, submissionHandler: SubmissionHandler,
          progressDirectory: URL = FileManager.default.temporaryDirectory.appendingPathComponent("Progress-preview")) {
@@ -28,6 +29,7 @@ final class AppContainer {
             await session.refreshToday()
             await backup.refreshProgressCopy()
         })
+        self.progress = ProgressLoader(api: api)
         session.onGraded = { await backup.refreshProgressCopy() }
     }
 

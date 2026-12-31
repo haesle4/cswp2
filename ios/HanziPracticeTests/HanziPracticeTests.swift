@@ -44,6 +44,26 @@ final class DecodingTests: XCTestCase {
                              PageLayout.answerHeight(PracticeItem(english: item.english, chinese: item.chinese, targetWords: []), pageWidth: 834))
     }
 
+    func testProgressDecodes() throws {
+        let json = #"{"levels":[{"level":1,"total":500,"started":120,"learned":30,"skipped":false},{"level":2,"total":772,"started":0,"learned":0,"skipped":false}],"learned_days":21}"#
+        let p = try JSONDecoder().decode(StudyProgress.self, from: json.data(using: .utf8)!)
+        XCTAssertEqual(p.learnedDays, 21)
+        XCTAssertEqual(p.levels[0].startedFraction, 0.24, accuracy: 1e-9)
+        XCTAssertEqual(p.levels[0].learnedFraction, 0.06, accuracy: 1e-9)
+        XCTAssertEqual(p.levels[1].startedFraction, 0)
+    }
+
+    @MainActor
+    func testProgressLoaderReportsUnavailableServer() async {
+        let loader = ProgressLoader(api: FailingAPI())
+        await loader.load()
+        guard case .failed = loader.status else { return XCTFail("expected failure, got \(loader.status)") }
+        let mock = ProgressLoader(api: MockPracticeAPI(latency: .zero))
+        await mock.load()
+        guard case .loaded(let p) = mock.status else { return XCTFail("expected progress") }
+        XCTAssertEqual(p.levels.map(\.level), [1, 2, 3, 4])
+    }
+
     func testPinyinDecodesAndRoundTrips() throws {
         let json = #"{"id":"a","english":"I like it.","chinese":"我喜欢。","pinyin":"Wǒ xǐhuan."}"#
         let item = try JSONDecoder().decode(PracticeItem.self, from: json.data(using: .utf8)!)

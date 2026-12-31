@@ -12,9 +12,16 @@ protocol PracticeAPI: Sendable {
     func saveSettings(_ settings: StudySettings) async throws -> StudySettings
     /// All study progress (settings, FSRS cards, reviews, items) as the server's JSON, kept as-is for backups.
     func exportProgress() async throws -> Data
+    /// Per HSK level: words started and well learned (the Progress button).
+    func fetchProgress() async throws -> StudyProgress
 }
 
 extension PracticeAPI {
+    /// Backends without progress (test doubles) report it as unavailable.
+    func fetchProgress() async throws -> StudyProgress {
+        throw APIError.server(status: 501, detail: "Progress isn't available from this server.")
+    }
+
     /// Throws if the server can't be reached (used by Session → Mac address → Check).
     func checkConnection() async throws {
         _ = try await fetchToday()
