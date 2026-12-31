@@ -1,31 +1,32 @@
 import Foundation
 import Observation
 
-/// State for the study-word box in the session menu.
+/// State for the Session menu: daily new words and start level.
 @MainActor
 @Observable
-final class WordListEditor {
+final class StudySettingsEditor {
     enum Status: Equatable {
         case idle, loading, saving
         case failed(String)
     }
 
-    var text = ""
+    var settings = StudySettings(newPerDay: 10, startLevel: 1)
     private(set) var status: Status = .idle
 
     @ObservationIgnored private let api: PracticeAPI
+    @ObservationIgnored private let onSaved: @MainActor () async -> Void
 
-    init(api: PracticeAPI) {
+    init(api: PracticeAPI, onSaved: @escaping @MainActor () async -> Void = {}) {
         self.api = api
+        self.onSaved = onSaved
     }
 
-    var wordCount: Int { WordParser.parse(text).count }
     var isBusy: Bool { status == .loading || status == .saving }
 
     func load() async {
         status = .loading
         do {
-            text = WordParser.format(try await api.fetchWords())
+            settings = try await api.fetchSettings()
             status = .idle
         } catch {
             status = .failed(error.localizedDescription)
@@ -37,8 +38,9 @@ final class WordListEditor {
     func save() async -> Bool {
         status = .saving
         do {
-            text = WordParser.format(try await api.saveWords(WordParser.parse(text)))
+            settings = try await api.saveSettings(settings)
             status = .idle
+            await onSaved()
             return true
         } catch {
             status = .failed(error.localizedDescription)

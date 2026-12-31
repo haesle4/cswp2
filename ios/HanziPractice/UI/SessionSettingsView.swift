@@ -1,24 +1,42 @@
 import SwiftUI
 
-/// Session menu (top-left). v1: the study word list.
+/// Session menu (top-left): how many new HSK words per day, where to start, and your data.
 /// Swap point: add further session parameters as new sections here.
 struct SessionSettingsView: View {
-    @Bindable var editor: WordListEditor
+    @Bindable var editor: StudySettingsEditor
+    let today: DailyStats?
+    let backup: DataBackup
+    @Bindable var serverAddress: ServerAddressEditor
     @Binding var isPresented: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Study words").font(.headline)
-            Text("Separate words with commas.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Study plan").font(.headline)
 
-            TextEditor(text: $editor.text)
-                .font(.title3)
-                .frame(minHeight: 160)
-                .padding(6)
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(.quaternary))
-                .disabled(editor.isBusy)
+            Stepper(value: $editor.settings.newPerDay, in: StudySettings.newPerDayRange) {
+                HStack {
+                    Text("New words per day")
+                    Spacer()
+                    Text("\(editor.settings.newPerDay)").monospacedDigit().foregroundStyle(.secondary)
+                }
+            }
+            .accessibilityIdentifier("settings.newPerDay")
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Start at HSK level")
+                Picker("Start at HSK level", selection: $editor.settings.startLevel) {
+                    ForEach(Array(StudySettings.levels), id: \.self) { Text("HSK \($0)").tag($0) }
+                }
+                .pickerStyle(.segmented)
+                Text("New words come from HSK 3.0, most common first. Levels below the start are skipped.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+
+            if let today {
+                Text("\(today.introduced) of \(today.vocabTotal) words started · reached HSK \(today.levelReached)")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
 
             HStack {
                 status
@@ -33,9 +51,77 @@ struct SessionSettingsView: View {
                 .disabled(editor.isBusy)
             }
         }
+        .disabled(editor.status == .loading)
         .padding(20)
+        .safeAreaInset(edge: .bottom, spacing: 0) { dataSection }
         .frame(width: 420)
         .task { await editor.load() }
+    }
+
+    /// Where your data is, the server address, and the export button.
+    private var dataSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Divider()
+            Text("Mac address").font(.headline)
+            HStack {
+                TextField("my-mac.local", text: $serverAddress.text)
+                    .textFieldStyle(.roundedBorder)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .keyboardType(.URL)
+                    .onSubmit { Task { await serverAddress.saveAndCheck() } }
+                    .accessibilityIdentifier("server.address")
+                Button("Check") { Task { await serverAddress.saveAndCheck() } }
+                    .disabled(serverAddress.status == .checking)
+            }
+            serverStatus
+            Text("Where the practice server runs. The Mac's name (name.local, see System Settings → General → Sharing) keeps working when its IP address changes. The iPad and Mac must be on the same Wi-Fi.")
+                .font(.footnote).foregroundStyle(.secondary)
+            if !serverAddress.isDefault {
+                Button("Use default (\(ServerAddressEditor.display(AppConfig.defaultBaseURL)))") {
+                    Task { await serverAddress.resetToDefault() }
+                }
+                .font(.footnote)
+            }
+            Divider()
+            Text("Your data").font(.headline)
+            Text("Your notebook is saved on this iPad. A copy of your study progress from the Mac is saved here too, after every grade.")
+                .font(.footnote).foregroundStyle(.secondary)
+            Group {
+                if let saved = backup.progressSavedAt {
+                    Text("Progress copy saved \(saved.formatted(.relative(presentation: .named)))")
+                } else {
+                    Text("No progress copy yet (the Mac hasn't been reached).")
+                }
+            }
+            .font(.footnote)
+            .accessibilityIdentifier("data.progressSaved")
+            if let error = backup.progressError {
+                Text("Last update failed: \(error)").font(.footnote).foregroundStyle(.orange).lineLimit(2)
+            }
+            ShareLink(item: BackupFile(backup: backup),
+                      preview: SharePreview("Hanzi Practice backup")) {
+                Label("Export backup…", systemImage: "square.and.arrow.up")
+            }
+            .accessibilityIdentifier("data.export")
+            Text("One file with your notebook (pages and handwriting) and study progress. Save it to Files, AirDrop it, or email it.")
+                .font(.footnote).foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 20)
+    }
+
+    @ViewBuilder private var serverStatus: some View {
+        switch serverAddress.status {
+        case .idle: EmptyView()
+        case .checking: ProgressView().controlSize(.small)
+        case .connected:
+            Label("Connected", systemImage: "checkmark.circle.fill").font(.footnote).foregroundStyle(.green)
+                .accessibilityIdentifier("server.status")
+        case .failed(let message):
+            Text(message).font(.footnote).foregroundStyle(.red).lineLimit(3)
+                .accessibilityIdentifier("server.status")
+        }
     }
 
     @ViewBuilder private var status: some View {
@@ -45,7 +131,7 @@ struct SessionSettingsView: View {
         case .failed(let message):
             Text(message).font(.footnote).foregroundStyle(.red).lineLimit(3)
         case .idle:
-            Text("\(editor.wordCount) words").font(.footnote).foregroundStyle(.secondary)
+            EmptyView()
         }
     }
 }

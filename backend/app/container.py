@@ -1,6 +1,6 @@
 """The single wiring point. Reads config.json and builds every component.
 
-To swap an implementation (new selector, store, LLM provider...), add it here.
+To swap an implementation (new planner, store, LLM provider...), change it here.
 Nothing else in the app needs to change.
 """
 import json
@@ -10,9 +10,13 @@ from typing import Any
 from .generator import LLMSentenceGenerator, SentenceGenerator
 from .llm.base import LLMClient
 from .llm.ollama import OllamaClient
-from .selector import RandomSelector, TermSelector
 from .service import PracticeService
-from .store import JsonWordStore, WordStore
+from .srs import fsrs
+from .srs.planner import DailyPlanner
+from .srs.scheduler import Scheduler, SchedulerParams
+from .store import SqliteStore
+from .variation.picker import VariationPicker
+from .vocab.loader import Vocabulary
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_CONFIG_PATH = BACKEND_DIR / "config.json"
@@ -22,18 +26,6 @@ def load_config(path: Path = DEFAULT_CONFIG_PATH) -> dict[str, Any]:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def build_store(cfg: dict) -> WordStore:
-    data_dir = BACKEND_DIR / cfg.get("data_dir", "data")
-    return JsonWordStore(data_dir / "words.json")
-
-
-def build_selector(cfg: dict) -> TermSelector:
-    kind = cfg.get("selector", "random")
-    if kind == "random":
-        return RandomSelector(count=1)
-    raise ValueError(f"Unknown selector {kind!r} in config.json")
-
-
 def build_llm(cfg: dict) -> LLMClient:
     llm = cfg.get("llm", {})
     provider = llm.get("provider", "ollama")
@@ -41,22 +33,32 @@ def build_llm(cfg: dict) -> LLMClient:
         return OllamaClient(model=llm.get("model", "qwen2.5"),
                             base_url=llm.get("base_url", "http://localhost:11434"),
                             temperature=llm.get("temperature", 0.8),
-                            timeout_s=llm.get("timeout_s", 60))
+                            timeout_s=llm.get("timeout_s", 60),
+                            num_ctx=llm.get("num_ctx", 8192))
     raise ValueError(f"Unknown llm.provider {provider!r} in config.json")
 
 
 def build_generator(cfg: dict) -> SentenceGenerator:
-    kind = cfg.get("generator", "llm")
-    if kind == "llm":
-        gen = cfg.get("generation", {})
-        return LLMSentenceGenerator(build_llm(cfg),
-                                    script=gen.get("script", "Simplified"),
-                                    max_retries=gen.get("max_retries", 3))
-    raise ValueError(f"Unknown generator {kind!r} in config.json")
+    gen = cfg.get("generation", {})
+    return LLMSentenceGenerator(build_llm(cfg), script=gen.get("script", "Simplified"),
+                                max_retries=gen.get("max_retries", 3))
+
+
+def build_scheduler(cfg: dict) -> Scheduler:
+    srs = cfg.get("srs", {})
+    return Scheduler(SchedulerParams(desired_retention=srs.get("desired_retention", 0.9),
+                                     maximum_interval_days=srs.get("maximum_interval_days", 36500),
+                                     w=srs.get("w") or list(fsrs.DEFAULT_W)))
 
 
 def build_service(cfg: dict | None = None) -> PracticeService:
     cfg = cfg if cfg is not None else load_config()
-    return PracticeService(store=build_store(cfg),
-                           selector=build_selector(cfg),
-                           generator=build_generator(cfg))
+    store = SqliteStore(BACKEND_DIR / cfg.get("data_dir", "data") / "practice.db")
+    vocab = Vocabulary.load(cfg.get("vocab_file", "hsk30_1-4.json"))
+    scheduler = build_scheduler(cfg)
+    planner = DailyPlanner(vocab, cards=store, reviews=store, settings=store, scheduler=scheduler,
+                           day_start_hour=cfg.get("srs", {}).get("day_start_hour", 4))
+    return PracticeService(planner=planner, scheduler=scheduler, generator=build_generator(cfg),
+                           picker=VariationPicker(), cards=store, reviews=store, items=store, settings=store,
+                           recent_window=cfg.get("generation", {}).get("recent_window", 10),
+                           min_known_words=cfg.get("generation", {}).get("min_known_words", 20))

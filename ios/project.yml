@@ -30,6 +30,9 @@ targets:
       properties:
         CFBundleDisplayName: Hanzi Practice
         UILaunchScreen: {}
+        # Show the app's Documents (notebook, progress copy) in the Files app: On My iPad › Hanzi Practice.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations~ipad:

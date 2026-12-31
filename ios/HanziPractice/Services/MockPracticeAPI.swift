@@ -1,32 +1,82 @@
 import Foundation
 
-/// Offline PracticeAPI with canned sentences, for previews and running without the backend.
+/// Offline PracticeAPI with a tiny deck, for previews, tests and running without the backend.
+/// Behaves like the real planner in miniature: N new words per day, then "done", then extra.
 actor MockPracticeAPI: PracticeAPI {
-    private var words: [String] = ["学校", "喜欢", "朋友"]
+    private struct Entry { let word: String; let english: String; let chinese: String }
+    private let deck: [Entry] = [
+        Entry(word: "我", english: "I am a student.", chinese: "我是学生。"),
+        Entry(word: "喜欢", english: "Do you like eating dumplings?", chinese: "你喜欢吃饺子吗？"),
+        Entry(word: "学校", english: "The school is very big.", chinese: "学校很大。"),
+        Entry(word: "朋友", english: "My friend is a teacher.", chinese: "我的朋友是老师。"),
+        Entry(word: "明天", english: "I will go to Beijing tomorrow.", chinese: "明天我去北京。"),
+    ]
+    private var settings = StudySettings(newPerDay: 3, startLevel: 1)
+    private var started: [String] = []
+    private var items: [String: Entry] = [:]
+    private var graded: Set<String> = []
     private let latency: Duration
 
-    private let bank: [PracticeItem] = [
-        PracticeItem(english: "I like going to school.", chinese: "我喜欢去学校。", targetWords: ["学校", "喜欢"]),
-        PracticeItem(english: "My friend is a teacher.", chinese: "我的朋友是老师。", targetWords: ["朋友"]),
-        PracticeItem(english: "Do you like eating dumplings?", chinese: "你喜欢吃饺子吗？", targetWords: ["喜欢"]),
-        PracticeItem(english: "The school is very big.", chinese: "学校很大。", targetWords: ["学校"]),
-    ]
-
-    init(latency: Duration = .milliseconds(400)) {
+    init(latency: Duration = .milliseconds(300), newPerDay: Int = 3) {
         self.latency = latency
+        self.settings.newPerDay = newPerDay
     }
 
-    func nextSentence() async throws -> PracticeItem {
+    private var today: DailyStats {
+        let newLeft = max(0, min(settings.newPerDay, deck.count) - started.count)
+        return DailyStats(done: started.count, total: started.count + newLeft, dueRemaining: 0,
+                          newRemaining: newLeft, newPerDay: settings.newPerDay, levelReached: 1,
+                          introduced: started.count, vocabTotal: 3181, finished: newLeft == 0)
+    }
+
+    func next(extra: Bool) async throws -> NextResponse {
         try await Task.sleep(for: latency)
-        let item = bank.randomElement()!
-        return PracticeItem(english: item.english, chinese: item.chinese,
-                            targetWords: item.targetWords, meta: ["generator": .string("mock")])
+        let entry: Entry
+        let isNew: Bool
+        if let fresh = deck.first(where: { !started.contains($0.word) }), !today.finished {
+            entry = fresh; isNew = true
+        } else if extra, let any = deck.filter({ started.contains($0.word) }).randomElement() {
+            entry = any; isNew = false
+        } else {
+            return NextResponse(item: nil, today: today)
+        }
+        let item = PracticeItem(
+            english: entry.english, chinese: entry.chinese, targetWords: [entry.word],
+            targets: [TargetWord(word: entry.word, pinyin: "", meaning: "", level: 1, isNew: isNew)],
+            gradeIntervals: ["1": 0.4, "2": 1.2, "3": 3.2, "4": 15.7],
+            meta: ["generator": .string("mock")])
+        items[item.id] = entry
+        return NextResponse(item: item, today: today)
     }
 
-    func fetchWords() async throws -> [String] { words }
+    func submitReview(itemId: String, grade: Grade) async throws -> ReviewResponse {
+        guard let entry = items[itemId] else { throw APIError.server(status: 404, detail: "Unknown practice item.") }
+        guard !graded.contains(itemId) else { throw APIError.server(status: 409, detail: "This sentence was already graded.") }
+        graded.insert(itemId)
+        if !started.contains(entry.word) { started.append(entry.word) }
+        let days = [0.4, 1.2, 3.2, 15.7][grade.rawValue - 1]
+        return ReviewResponse(cards: [CardState(word: entry.word, due: "", intervalDays: days,
+                                                stability: days, difficulty: 5)], today: today)
+    }
 
-    func saveWords(_ words: [String]) async throws -> [String] {
-        self.words = WordParser.parse(words.joined(separator: ","))
-        return self.words
+    func fetchToday() async throws -> DailyStats { today }
+    func fetchSettings() async throws -> StudySettings { settings }
+
+    func saveSettings(_ settings: StudySettings) async throws -> StudySettings {
+        self.settings = settings
+        return settings
+    }
+
+    /// Same shape as the backend's GET /export, in miniature.
+    func exportProgress() async throws -> Data {
+        let snapshot: [String: Any] = [
+            "format": "hanzi-practice-progress", "version": 1,
+            "exported_at": ISO8601DateFormatter().string(from: Date()),
+            "settings": ["new_per_day": settings.newPerDay, "start_level": settings.startLevel],
+            "cards": started.map { ["word": $0, "level": 1] },
+            "reviews": graded.compactMap { items[$0].map { ["word": $0.word] } },
+            "items": items.map { id, entry in ["item": ["id": id, "chinese": entry.chinese], "graded": graded.contains(id)] },
+        ]
+        return try JSONSerialization.data(withJSONObject: snapshot, options: [.sortedKeys])
     }
 }

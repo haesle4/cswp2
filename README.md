@@ -1,6 +1,12 @@
 # Hanzi Practice
 
-An iPad app for practicing handwritten Chinese. Tap **Generate** to see an English sentence. Write the Chinese by hand on the page, then tap **Submit** to reveal the correct sentence.
+An iPad app for practicing handwritten Chinese. Tap **Generate** to see an English sentence. Write the Chinese by hand on the page, then tap **Submit** to reveal the correct sentence. Grade yourself (Again / Hard / Good / Easy): FSRS schedules the word's next review and the next question appears below the answer.
+
+The page is a notebook, laid out like a worksheet: each question is numbered in black, you write under it in blue, the red answer appears just below your writing, and the next question goes below that. A new page starts when the page is full or a new study day begins (4 am). Swipe with **two fingers** (or use ‹ › at the top) to flip back through every page. One finger and the Pencil always write, on any page. The notebook is saved on the iPad (`Documents/Notebook`).
+
+**Your data.** Everything is kept on the iPad: the notebook in `Documents/Notebook`, and after every grade a copy of your study progress from the Mac (settings, FSRS cards, every review, every sentence) in `Documents/Progress/progress.json`. Both are visible in the Files app under *On My iPad › Hanzi Practice*. **Session → Export backup…** makes one JSON file with all of it (handwriting included) for Files, AirDrop or email. It uses fresh progress from the Mac when it answers, otherwise the copy on the iPad. There is no import yet.
+
+Each day's plan is the words FSRS says are due, plus a set number of new **HSK 3.0** words (levels 1–4, 3,181 words, most common first). Sentences only use characters from words you've already started, plus the word being tested. A sentence that breaks a rule (unknown characters, missing word, wrong language, or no sentence at all) is sent back to Qwen with the reason, up to 3 retries; after that the prompt is the word itself. Until you've started 20 words (`min_known_words`), prompts are the word itself without asking Qwen.
 
 ```
 iPad app (SwiftUI + PencilKit)  ──HTTP/JSON──▶  backend/ (FastAPI on your Mac)  ──▶  Ollama (qwen2.5)
@@ -23,10 +29,10 @@ cd ios
 xcodegen generate            # after adding/removing Swift files
 open HanziPractice.xcodeproj
 ```
-- **Simulator:** pick an iPad simulator and press Run. It talks to `localhost:8000`.
+- **Simulator:** pick an iPad simulator and press Run. It talks to `127.0.0.1:8000`.
 - **Real iPad:** connect the iPad, select it as the run destination, and press Run. Signing uses team `39GDW5HDU4` (set in `ios/project.yml`).
   - The first time, enable Developer Mode on the iPad (Settings → Privacy & Security). Then tap **Allow** when the app asks about the local network.
-  - The app talks to `http://192.168.1.188:8000`. If your Mac's IP changes, edit `ios/HanziPractice/Config/AppConfig.swift`. You can also launch with `-backendURL http://<ip>:8000`.
+  - The app finds the Mac by name: `http://Keanes-MacBook-Pro-2.local:8000`, which keeps working when the Mac's IP changes. The iPad and Mac must be on the same Wi-Fi. To use another address, type it in **Session → Mac address** and tap Check (saved on the iPad; e.g. `192.168.4.24` or `other-mac.local`). The default lives in `ios/HanziPractice/Config/AppConfig.swift`.
   - If the macOS firewall is on, allow incoming connections for Python when it asks.
 - **No backend:** add the launch argument `-mockAPI` (Scheme → Run → Arguments) to use canned sentences instead.
 
@@ -38,30 +44,51 @@ cd ios && xcodebuild test -project HanziPractice.xcodeproj -scheme HanziPractice
 ```
 Live end-to-end UI test: see `ios/HanziPracticeUITests/LiveBackendUITests.swift`.
 
-## API (v1)
-| Method | Path | Response |
+## API
+| Method | Path | Body → Response |
 |---|---|---|
-| GET | `/sentence` | `{"id", "english", "chinese", "target_words": [...], "meta": {...}}` |
-| GET / PUT | `/words` | `{"words": ["学校", "喜欢"]}` |
+| GET | `/next?extra=false` | → `{item, today}`. `item` is null when today's plan is finished; `extra=true` gives extra practice |
+| POST | `/reviews` | `{item_id, grade: 1-4}` → `{cards: [{word, due, interval_days, stability, difficulty}], today}` |
+| GET | `/today` | → `{done, total, due_remaining, new_remaining, new_per_day, level_reached, introduced, vocab_total, finished}` |
+| GET / PUT | `/settings` | `{new_per_day, start_level}` |
+| GET | `/export` | → `{format, version, exported_at, settings, today, cards, reviews, items}`: all study progress, for backups |
 | GET | `/health` | `{"ok": true}` |
 
-Errors return `{"detail": "..."}`, and the app shows that message. An empty word list returns **409**, and an LLM failure returns **503**.
+`item` = `{id, english, chinese, target_words, targets: [{word, pinyin, meaning, level, is_new}], grade_intervals: {"1": days, ...}, meta}`.
+Errors return `{"detail": "..."}`, and the app shows that message: unknown item **404**, already graded **409**, LLM unreachable **503**.
+Data lives in `backend/data/practice.db` (SQLite: cards, review log, generated items, settings). Delete it to start over.
 
 ## Where to change what
 Each piece sits behind a small interface. Swaps are wired in one place per side: `backend/app/container.py` and `ios/HanziPractice/App/AppContainer.swift`.
 
 | Change | File |
 |---|---|
-| Prompt wording | `backend/app/prompts/system.md`, `generate.md` (`$words`, `$script`) |
-| Model, temperature, Simplified/Traditional, retries | `backend/config.json` |
+| Prompt wording | `backend/app/prompts/system.md`, `generate.md` (`$word`, `$known`, `$pattern_line`, ...) |
+| Grammar patterns, topics, sentence types, subjects | `backend/app/variation/grammar_patterns.json`, `dimensions.json` (data only) |
+| How variety is chosen | `backend/app/variation/picker.py` |
+| Model, retries (`max_retries` = retries after the first try), context size, min known words before sentences | `backend/config.json` |
+| FSRS weights, desired retention, day rollover hour | `backend/config.json` → `srs` |
+| FSRS formulas / scheduling | `backend/app/srs/fsrs.py`, `scheduler.py` |
+| Which word comes next, daily counts | `backend/app/srs/planner.py` |
+| Seen-characters rule | `backend/app/srs/known.py` + `LLMSentenceGenerator.validate` in `generator.py` |
+| Word list (HSK data) | `backend/scripts/import_hsk.py` → `backend/app/vocab/hsk30_1-4.json` |
 | Another LLM provider (e.g. hosted Qwen) | new class in `backend/app/llm/` implementing `LLMClient` + `build_llm` in `container.py` |
-| Which words get practiced (FSRS, review history) | new `TermSelector` in `backend/app/selector.py` |
-| What counts as a valid sentence | `LLMSentenceGenerator._validate` in `backend/app/generator.py` |
-| Where the word list is stored | new `WordStore` in `backend/app/store.py` |
+| Storage | `backend/app/store.py` (protocols + `SqliteStore`) |
 | API contract | `backend/app/models.py` ⇄ `ios/HanziPractice/Models/` (keep in sync; put experiments in `meta` first) |
 | What Submit does (upload drawing, grading, FSRS) | new `SubmissionHandler` in `ios/HanziPractice/Session/SubmissionHandler.swift`, wire it in `AppContainer` |
-| Grade buttons / new practice phases | `PracticeSession.Phase` + `UI/PromptCard.swift` |
+| New practice phases | `PracticeSession.Phase` / `Activity` + `UI/AssignmentPage.swift` |
+| Spacing on a page, when a page is full | `PageLayout` in `Notebook/NotebookPage.swift`; `Notebook.nextSlot` in `Notebook/Notebook.swift` |
+| How a page looks | `UI/AssignmentPage.swift` |
+| Where the notebook is saved (iCloud, server...) | new `NotebookStore` in `Notebook/NotebookStore.swift`, wire it in `AppContainer` |
+| Page turning (gesture, animation) | `Notebook/PageSwipe.swift`, `Notebook/PageNavigator.swift`, `UI/NotebookView.swift` |
 | Writing tools (highlighter, colors, eraser mode) | `ios/HanziPractice/Canvas/DrawingTool.swift` |
 | New backend calls | `Services/PracticeAPI.swift` (protocol) + `HTTPPracticeAPI.swift` + `MockPracticeAPI.swift` |
-| More session settings | `UI/SessionSettingsView.swift` (+ a model like `Session/WordListEditor.swift`) |
+| Grade buttons | `UI/GradeButtons.swift`, shown by `UI/BottomActionBar.swift` |
+| "All done" / loading / blank next page | `UI/AssignmentPage.swift` (`PendingLine`, `BlankPage`) |
+| Today counter | `UI/BottomActionBar.swift` (`TodayProgressView`) |
+| More session settings | `UI/SessionSettingsView.swift` + `Session/StudySettingsEditor.swift` |
 | Backend address | `ios/HanziPractice/Config/AppConfig.swift` |
+| Backup contents, progress copy | `ios/HanziPractice/Backup/DataBackup.swift`; backend side `PracticeService.export` (`GET /export`) |
+
+## Credits
+HSK 3.0 word lists from [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT); definitions from CC-CEDICT. See `backend/app/vocab/LICENSE-hsk-vocabulary.txt`.

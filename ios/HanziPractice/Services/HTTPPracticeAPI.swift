@@ -4,17 +4,28 @@ import Foundation
 struct HTTPPracticeAPI: PracticeAPI {
     let client: APIClient
 
-    func nextSentence() async throws -> PracticeItem {
-        try await client.get("sentence")
+    func next(extra: Bool) async throws -> NextResponse {
+        try await client.get("next", query: extra ? [URLQueryItem(name: "extra", value: "true")] : [],
+                             timeout: AppConfig.generateTimeout)
     }
 
-    func fetchWords() async throws -> [String] {
-        let list: WordList = try await client.get("words")
-        return list.words
+    func submitReview(itemId: String, grade: Grade) async throws -> ReviewResponse {
+        try await client.post("reviews", body: ReviewRequest(itemId: itemId, grade: grade.rawValue))
     }
 
-    func saveWords(_ words: [String]) async throws -> [String] {
-        let list: WordList = try await client.put("words", body: WordList(words: words))
-        return list.words
+    func fetchToday() async throws -> DailyStats {
+        try await client.get("today")
+    }
+
+    func fetchSettings() async throws -> StudySettings {
+        try await client.get("settings")
+    }
+
+    func saveSettings(_ settings: StudySettings) async throws -> StudySettings {
+        try await client.put("settings", body: settings)
+    }
+
+    func exportProgress() async throws -> Data {
+        try await client.getData("export")
     }
 }

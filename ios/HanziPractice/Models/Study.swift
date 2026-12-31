@@ -1,0 +1,105 @@
+import Foundation
+
+/// FSRS grade. Raw values match the backend (1=Again ... 4=Easy).
+enum Grade: Int, CaseIterable, Identifiable, Codable, Sendable {
+    case again = 1, hard, good, easy
+    var id: Int { rawValue }
+    var title: String {
+        switch self {
+        case .again: return "Again"
+        case .hard: return "Hard"
+        case .good: return "Good"
+        case .easy: return "Easy"
+        }
+    }
+}
+
+/// Mirrors `DailyStats` in backend/app/models.py.
+struct DailyStats: Codable, Equatable, Sendable {
+    var done: Int
+    var total: Int
+    var dueRemaining: Int
+    var newRemaining: Int
+    var newPerDay: Int
+    var levelReached: Int
+    var introduced: Int
+    var vocabTotal: Int
+    var finished: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case done, total, finished, introduced
+        case dueRemaining = "due_remaining"
+        case newRemaining = "new_remaining"
+        case newPerDay = "new_per_day"
+        case levelReached = "level_reached"
+        case vocabTotal = "vocab_total"
+    }
+}
+
+struct NextResponse: Codable, Equatable, Sendable {
+    let item: PracticeItem?
+    let today: DailyStats
+}
+
+struct ReviewRequest: Codable, Sendable {
+    let itemId: String
+    let grade: Int
+    enum CodingKeys: String, CodingKey {
+        case grade
+        case itemId = "item_id"
+    }
+}
+
+struct CardState: Codable, Equatable, Sendable {
+    let word: String
+    let due: String
+    let intervalDays: Double
+    let stability: Double
+    let difficulty: Double
+    enum CodingKeys: String, CodingKey {
+        case word, due, stability, difficulty
+        case intervalDays = "interval_days"
+    }
+}
+
+struct ReviewResponse: Codable, Equatable, Sendable {
+    let cards: [CardState]
+    let today: DailyStats
+}
+
+/// Mirrors `StudySettings` in backend/app/models.py.
+struct StudySettings: Codable, Equatable, Sendable {
+    var newPerDay: Int
+    var startLevel: Int
+    enum CodingKeys: String, CodingKey {
+        case newPerDay = "new_per_day"
+        case startLevel = "start_level"
+    }
+    static let newPerDayRange = 1...50
+    static let levels = 1...4
+}
+
+enum IntervalFormatter {
+    /// 0.4 → "10h", 3.2 → "3d", 45 → "1mo", 400 → "1y"
+    static func short(days: Double) -> String {
+        let minutes = days * 24 * 60
+        switch minutes {
+        case ..<60: return "\(max(1, Int(minutes.rounded())))m"
+        case ..<(24 * 60): return "\(Int((minutes / 60).rounded()))h"
+        case ..<(30 * 24 * 60): return "\(Int(days.rounded()))d"
+        case ..<(365 * 24 * 60): return "\(Int((days / 30).rounded()))mo"
+        default: return String(format: days >= 3650 ? "%.0fy" : "%.1fy", days / 365)
+        }
+    }
+
+    /// "in 10 hours", "tomorrow", "in 3 days"
+    static func long(days: Double) -> String {
+        let hours = days * 24
+        if hours < 1 { return "in \(max(1, Int((hours * 60).rounded()))) minutes" }
+        if hours < 20 { return "in \(Int(hours.rounded())) hours" }
+        if days < 1.5 { return "tomorrow" }
+        if days < 30 { return "in \(Int(days.rounded())) days" }
+        if days < 365 { return "in \(Int((days / 30).rounded())) months" }
+        return "in \(String(format: "%.1f", days / 365)) years"
+    }
+}
