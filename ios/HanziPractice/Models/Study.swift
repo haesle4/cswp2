@@ -103,7 +103,14 @@ struct StudySettings: Codable, Equatable, Sendable {
         case sentenceSource = "sentence_source"
     }
     static let newPerDayRange = 1...50
-    static let levels = 1...4
+    /// 5 is "HSK 5+": all of HSK 1–4 counts as known, and new words are HSK 1–4 writing practice.
+    static let levels = 1...5
+    static func levelName(_ level: Int) -> String { level >= 5 ? "HSK 5+" : "HSK \(level)" }
+    var levelExplanation: String {
+        startLevel >= 5
+            ? "All of HSK 1–4 counts as known, so sentences can use any of it. New words still come from HSK 1–4, most common first, as writing practice."
+            : "New words come from HSK 3.0, most common first. Levels below the start are skipped and count as known."
+    }
 }
 
 extension StudySettings {

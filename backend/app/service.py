@@ -26,7 +26,7 @@ class PracticeService:
                  picker: VariationPicker, cards: CardStore, reviews: ReviewStore, items: ItemStore,
                  settings: SettingsStore, clock: Callable[[], datetime] = utcnow, recent_window: int = 10,
                  min_known_words: int = 20, sentences_from_level: int = 2,
-                 romanizer: Romanizer | None = None, vocab_scope: str = "started"):
+                 romanizer: Romanizer | None = None, vocab_scope: str = "started", vocab_prompt: str = "strict"):
         self.planner = planner
         self.scheduler = scheduler
         self.generator = generator   # one generator, or one per StudySettings.sentence_source
@@ -41,6 +41,12 @@ class PracticeService:
         self.sentences_from_level = sentences_from_level   # below this HSK level, every prompt is the word itself
         self.romanizer = romanizer   # None = no pinyin
         self.vocab_scope = vocab_scope   # "started", or "level": any word up to the level reached
+        if vocab_prompt not in ("strict", "guideline"):
+            raise ValueError(f"Unknown vocab_prompt {vocab_prompt!r}; use strict or guideline")
+        # "strict": the prompt lists the vocab_scope words and the sentence may use nothing else.
+        # "guideline": the prompt describes the learner's words (levels below the selected one + words
+        # started) as a guideline; vocab_scope's characters stay a hard safety net.
+        self.vocab_prompt = vocab_prompt
 
     def today(self) -> DailyStats:
         return self.planner.today(self.clock())
@@ -62,7 +68,8 @@ class PracticeService:
         else:
             allowed = allowed_chars(known, [target.vocab.word])
             spec = self.picker.pick(today.level_reached, allowed, self.items.recent_items(self.recent_window))
-            item = self._generator().generate(target.vocab, spec, allowed, known)
+            words = self.planner.known_vocab() if self.vocab_prompt == "guideline" else known
+            item = self._generator().generate(target.vocab, spec, allowed, words)
 
         if self.romanizer is not None:
             item.pinyin = self.romanizer.romanize(item.chinese)

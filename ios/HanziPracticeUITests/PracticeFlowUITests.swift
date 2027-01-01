@@ -25,6 +25,9 @@ final class PracticeFlowUITests: XCTestCase {
         XCTAssertTrue(app.segmentedControls["settings.sentenceSource"].buttons["Tatoeba"].isSelected, "Tatoeba is the default")
         qwen.tap()
         XCTAssertTrue(qwen.isSelected)
+        let plus = app.segmentedControls["settings.startLevel"].buttons["HSK 5+"]
+        plus.tap()
+        XCTAssertTrue(plus.isSelected)
         XCTAssertTrue(app.staticTexts["Every sentence is written on your Mac by the local Qwen model."].exists)
         attach(app, name: "session settings")
     }

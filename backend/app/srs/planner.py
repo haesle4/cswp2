@@ -10,6 +10,7 @@ from typing import Callable, Optional
 from ..models import DailyStats, LevelProgress, Progress
 from ..store import CardStore, ReviewStore, SettingsStore
 from ..vocab.loader import Vocabulary
+from .known import KnownWords
 from .models import Card, VocabWord
 from .scheduler import Scheduler
 
@@ -83,7 +84,7 @@ class DailyPlanner:
             mine = [cards[w] for w in words if w in cards]
             learned = sum(1 for c in mine if not c.is_new and self.scheduler.interval(c.stability) >= learned_days)
             levels.append(LevelProgress(level=level, total=len(words), started=len(mine), learned=learned,
-                                        skipped=level < start_level))
+                                        skipped=level < self.vocab.practice_from(start_level)))
         return Progress(levels=levels, learned_days=learned_days)
 
     def next_target(self, extra: bool = False, now: Optional[datetime] = None) -> Optional[Target]:
@@ -119,6 +120,14 @@ class DailyPlanner:
             raise ValueError(f"Unknown vocab scope {scope!r}; use started or level")
         assumed = [w.word for w in self.vocab.words_below(below)]
         return list(dict.fromkeys(assumed + self.started_words()))
+
+    def known_vocab(self) -> KnownWords:
+        """The learner's words for the prompt guideline: every word of the levels below the selected
+        one (taken as known; all of them for "HSK 5+"), plus every word started since."""
+        start = self.settings.get_settings().start_level
+        return KnownWords(assumed_level=min(start - 1, self.vocab.max_level),
+                          assumed=[w.word for w in self.vocab.words_below(start)],
+                          practising=self.started_words())
 
     def started_words(self) -> list[str]:
         """Started words in study order (most common first)."""

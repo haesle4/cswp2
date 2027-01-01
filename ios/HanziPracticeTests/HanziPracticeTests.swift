@@ -64,6 +64,13 @@ final class DecodingTests: XCTestCase {
         XCTAssertEqual(p.levels[1].startedFraction, 0)
     }
 
+    func testHSK5PlusIsTheLastLevel() {
+        XCTAssertEqual(StudySettings.levels.upperBound, 5)
+        XCTAssertEqual(StudySettings.levelName(5), "HSK 5+")
+        XCTAssertEqual(StudySettings.levelName(2), "HSK 2")
+        XCTAssertTrue(StudySettings(newPerDay: 3, startLevel: 5).levelExplanation.contains("All of HSK 1–4"))
+    }
+
     func testSentenceSourceRoundTripsAndDefaultsToTatoeba() throws {
         let old = #"{"new_per_day":10,"start_level":2}"#   // a server from before the setting existed
         XCTAssertEqual(try JSONDecoder().decode(StudySettings.self, from: old.data(using: .utf8)!).sentenceSource, .tatoeba)

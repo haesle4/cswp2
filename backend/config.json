@@ -18,6 +18,8 @@
     "sentences_from_level": 2,
     "max_unseen_chars": 0,
     "vocab_scope": "level",
+    "vocab_prompt": "guideline",
+    "tatoeba_known_words_only": true,
     "naturalness": "rate",
     "naturalness_min_score": 4
   },

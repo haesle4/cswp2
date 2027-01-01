@@ -82,7 +82,7 @@ SentenceSource = Literal["tatoeba", "qwen"]   # see container.build_generators
 
 class StudySettings(BaseModel):
     new_per_day: int = Field(10, ge=1, le=50)
-    start_level: int = Field(1, ge=1, le=4)
+    start_level: int = Field(1, ge=1, le=5)   # 5 = "HSK 5+": all of HSK 1-4 known (see Vocabulary.practice_from)
     # Where sentences come from: "tatoeba" = a real Tatoeba sentence (the LLM writes one when none fits),
     # "qwen" = always written by the local LLM.
     sentence_source: SentenceSource = "tatoeba"

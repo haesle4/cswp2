@@ -53,7 +53,8 @@ def build_generators(cfg: dict) -> dict[str, SentenceGenerator]:
                                                                 gen.get("naturalness_min_score", 4)))
     return {"qwen": writer,
             # real Tatoeba sentences first, the LLM when none fits
-            "tatoeba": CorpusFirstGenerator(SentenceBank.load(), fallback=writer)}
+            "tatoeba": CorpusFirstGenerator(SentenceBank.load(), fallback=writer,
+                                            known_words_only=gen.get("tatoeba_known_words_only", False))}
 
 
 def build_scheduler(cfg: dict) -> Scheduler:
@@ -76,4 +77,5 @@ def build_service(cfg: dict | None = None) -> PracticeService:
                            min_known_words=cfg.get("generation", {}).get("min_known_words", 20),
                            sentences_from_level=cfg.get("generation", {}).get("sentences_from_level", 2),
                            romanizer=PinyinRomanizer((w.word, w.pinyin) for w in vocab.words),
-                           vocab_scope=cfg.get("generation", {}).get("vocab_scope", "started"))
+                           vocab_scope=cfg.get("generation", {}).get("vocab_scope", "started"),
+                           vocab_prompt=cfg.get("generation", {}).get("vocab_prompt", "strict"))
