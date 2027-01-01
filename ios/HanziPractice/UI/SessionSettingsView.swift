@@ -106,6 +106,13 @@ struct SessionSettingsView: View {
             .accessibilityIdentifier("data.export")
             Text("One file with your notebook (pages and handwriting) and study progress. Save it to Files, AirDrop it, or email it.")
                 .font(.footnote).foregroundStyle(.secondary)
+            Divider()
+            Text("Credits").font(.headline)
+            Text("Many practice sentences and their English translations come from Tatoeba (tatoeba.org), written by its volunteers and shared under CC BY 2.0 FR. Tap “Sentence from Tatoeba” under an answer to see the original and who wrote it. Other sentences are written on your Mac by a local AI model.")
+                .font(.footnote).foregroundStyle(.secondary)
+            Link("Tatoeba license (CC BY 2.0 FR)", destination: URL(string: "https://creativecommons.org/licenses/by/2.0/fr/")!)
+                .font(.footnote)
+                .accessibilityIdentifier("credits.license")
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 20)

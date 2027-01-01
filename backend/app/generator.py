@@ -15,6 +15,7 @@ from typing import Protocol
 from .errors import GenerationError
 from .llm.base import LLMClient, LLMError
 from .models import PracticeItem
+from .naturalness import NaturalnessStep
 from .srs.known import HAN, unknown_chars
 from .srs.models import VocabWord
 from .variation.picker import VariationSpec
@@ -62,11 +63,39 @@ def word_only_item(target: VocabWord, reason: str) -> PracticeItem:
     )
 
 
+def known_block(words: list[str], allowed: set[str], max_listed: int) -> tuple[str, str]:
+    """The learner's vocabulary for a prompt: the word list, or the characters when the list is too long."""
+    words = list(dict.fromkeys(words))
+    if len(words) <= max_listed:
+        return "KNOWN WORDS", "、".join(words)
+    return "KNOWN CHARACTERS", "".join(sorted(allowed))
+
+
+def variety_block(spec: VariationSpec, use_pattern: bool = True) -> str:
+    """The REQUESTED VARIETY lines, leaving out dimensions switched off in `spec.disabled`; empty when all are off."""
+    off = spec.disabled
+    p = spec.pattern if use_pattern else None
+    pattern = (f"{p.pattern} ({p.hint}). Structure example, do not copy its words: {p.example}"
+               if p else "none; any simple structure")
+    lines = [
+        None if "pattern" in off else f"- Grammar pattern: {pattern}",
+        None if "topic" in off else f"- Topic (if possible): {spec.topic}",
+        None if "sentence_type" in off else f"- Sentence type: {spec.sentence_type}",
+        None if "time_frame" in off else f"- Time frame: {spec.time_frame}",
+        None if "subject" in off else f"- Subject: {spec.subject or 'any'}",
+    ]
+    lines = [l for l in lines if l]
+    return "\nREQUESTED VARIETY:\n" + "\n".join(lines) + "\n" if lines else ""
+
+
 class LLMSentenceGenerator:
-    def __init__(self, llm: LLMClient, script: str = "Simplified", max_retries: int = 3):
+    def __init__(self, llm: LLMClient, script: str = "Simplified", max_retries: int = 3,
+                 max_unseen_chars: int = 0, naturalness: NaturalnessStep | None = None):
         self.llm = llm
         self.script = script
         self.max_retries = max(0, max_retries)   # retries after the first attempt
+        self.max_unseen_chars = max(0, max_unseen_chars)   # Han characters allowed outside the known set
+        self.naturalness = naturalness                     # optional check after the rules (rate or rewrite)
         self.system_t = _load_prompt("system.md")
         self.user_t = _load_prompt("generate.md")
 
@@ -75,22 +104,20 @@ class LLMSentenceGenerator:
 
     def render(self, target: VocabWord, spec: VariationSpec, allowed: set[str], known_words: list[str],
                use_pattern: bool = True, feedback: str = "") -> tuple[str, str]:
-        p = spec.pattern
-        pattern_line = (f"{p.pattern} ({p.hint}). Structure example, do not copy its words: {p.example}"
-                        if p and use_pattern else "none; any simple structure")
+        n = self.max_unseen_chars
         values = {
             "script": self.script, "word": target.word, "pinyin": target.pinyin,
             "meaning": short_meaning(target.meaning, 3), "level": spec.level,
-            "pattern_line": pattern_line,
-            "topic": spec.topic, "sentence_type": spec.sentence_type, "time_frame": spec.time_frame,
-            "subject": spec.subject or "any", "recent": "\n".join(f"- {s}" for s in spec.recent) or "(none yet)",
+            "variety": variety_block(spec, use_pattern),
+            "recent": "\n".join(f"- {s}" for s in spec.recent) or "(none yet)",
             "feedback": f"\nIMPORTANT: {feedback}\n" if feedback else "",
+            "unseen_exception": (f" Exception: you may use at most {n} other character{'s' if n > 1 else ''}, "
+                                 "only if the sentence would otherwise sound unnatural." if n else ""),
+            "unseen_rule": (f"(You may use at most {n} character{'s' if n > 1 else ''} not listed above, "
+                            "only if it makes the sentence much more natural.)\n" if n else ""),
         }
-        words = list(dict.fromkeys([*known_words, target.word]))
-        if len(words) <= self.MAX_LISTED_WORDS:
-            values["known_label"], values["known"] = "KNOWN WORDS", "、".join(words)
-        else:
-            values["known_label"], values["known"] = "KNOWN CHARACTERS", "".join(sorted(allowed))
+        values["known_label"], values["known"] = known_block([*known_words, target.word], allowed,
+                                                             self.MAX_LISTED_WORDS)
         return self.system_t.safe_substitute(values), self.user_t.safe_substitute(values)
 
     def generate(self, target: VocabWord, spec: VariationSpec, allowed: set[str],
@@ -105,15 +132,20 @@ class LLMSentenceGenerator:
             except LLMError as e:
                 raise GenerationError(str(e)) from e   # connection problems won't fix themselves
 
-            problem = self.validate(out, target.word, allowed)
+            problem = self.validate(out, target.word, allowed, self.max_unseen_chars)
+            extra: dict = {}
+            if problem is None and self.naturalness is not None:
+                out, problem, extra = self._naturalness(out, target, allowed, known_words)
             if problem is None:
+                chinese = out["chinese"].strip()
                 return PracticeItem(
                     id=str(uuid.uuid4()),
                     english=out["english"].strip(),
-                    chinese=out["chinese"].strip(),
+                    chinese=chinese,
                     target_words=[target.word],
                     meta={"generator": "llm", "model": self.llm.name, "attempts": attempt,
-                          "pattern_used": bool(out.get("pattern_used")) and use_pattern, **spec.as_meta()},
+                          "pattern_used": bool(out.get("pattern_used")) and use_pattern,
+                          "unseen_chars": unknown_chars(chinese, allowed), **extra, **spec.as_meta()},
                 )
             last_problem = problem
             feedback = (f"Your previous answer was rejected because {problem}. Write a new sentence that fixes this. "
@@ -122,8 +154,27 @@ class LLMSentenceGenerator:
 
         return word_only_item(target, last_problem)
 
+    def _naturalness(self, out: dict, target: VocabWord, allowed: set[str],
+                     known_words: list[str]) -> tuple[dict, str | None, dict]:
+        """Runs the naturalness step on a rule-valid sentence. Returns (output, problem, meta)."""
+        known_label, known = known_block([*known_words, target.word], allowed, self.MAX_LISTED_WORDS)
+        verdict = self.naturalness.check(out["chinese"].strip(), out["english"].strip(), target.word,
+                                         known_label, known)
+        meta = {"naturalness_step": self.naturalness.name, "naturalness_score": verdict.score}
+        if verdict.replacement is not None:
+            rewritten = {**out, **verdict.replacement}
+            bad = self.validate(rewritten, target.word, allowed, self.max_unseen_chars)
+            if bad is None:
+                meta["rewritten_from"] = out["chinese"].strip()
+                return rewritten, None, meta
+            meta["rewrite_rejected"] = bad   # the rewrite broke a rule: keep the original
+            return out, None, meta
+        if not verdict.ok:
+            return out, f"the sentence {out['chinese'].strip()!r} does not sound natural: {verdict.problem}", meta
+        return out, None, meta
+
     @staticmethod
-    def validate(out: dict, word: str, allowed: set[str]) -> str | None:
+    def validate(out: dict, word: str, allowed: set[str], max_unseen: int = 0) -> str | None:
         """Return why the output is unusable, or None if it's fine."""
         chinese, english = out.get("chinese"), out.get("english")
         if not isinstance(chinese, str) or not chinese.strip():
@@ -135,8 +186,9 @@ class LLMSentenceGenerator:
         if word not in chinese:
             return f"the Chinese sentence {chinese!r} does not contain the target word {word}"
         bad = unknown_chars(chinese, allowed)
-        if bad:
-            return f"it used {'、'.join(bad)}, which are not in the allowed characters"
+        if len(bad) > max_unseen:
+            limit = f" (at most {max_unseen} is allowed)" if max_unseen else ""
+            return f"it used {'、'.join(bad)}, which are not in the allowed characters{limit}"
         if HAN.search(english):
             return f"the English translation {english!r} contains Chinese characters"
         if not _LATIN.search(english):

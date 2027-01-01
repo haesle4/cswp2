@@ -86,6 +86,13 @@ private struct EntryView: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier(id("pinyin"))
                     }
+                    if let source = entry.item.tatoebaURL {
+                        Link("Sentence from Tatoeba", destination: source)
+                            .font(.system(size: PageLayout.creditFontSize))
+                            .foregroundStyle(.secondary)
+                            .padding(.top, PageLayout.creditGap - PageLayout.pinyinGap)
+                            .accessibilityIdentifier(id("credit"))
+                    }
                 }
                 .padding(.horizontal, PageLayout.margin)
                     .offset(y: PageLayout.clampedAnswerTop(entry.answerTop ?? entry.top, pageHeight: pageHeight))
@@ -106,22 +113,14 @@ private struct EntryView: View {
     }
 }
 
-/// Where the next question is about to go: its number with a spinner, "All done", or an error.
+/// Where the next question is about to go: its number with a spinner, or an error.
 struct PendingLine: View {
     let session: PracticeSession
 
     var body: some View {
         switch session.activity {
-        case .doneForToday(let stats):
-            VStack(alignment: .leading, spacing: 6) {
-                Text("All done for today")
-                    .font(.system(size: PageLayout.questionFontSize, weight: .semibold))
-                    .foregroundStyle(.black)
-                    .accessibilityIdentifier("prompt.done")
-                Text("You practiced \(stats.done) words. Tap Generate for extra practice with the words you're most likely to forget.")
-                    .font(.system(size: 20))
-                    .foregroundStyle(.gray)
-            }
+        case .doneForToday:
+            EmptyView()   // only when there's nothing at all to practice; the bottom bar shows the day's count
         case .failed(let message):
             Label(message, systemImage: "exclamationmark.triangle")
                 .foregroundStyle(.orange)

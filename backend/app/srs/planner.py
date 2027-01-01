@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone, tzinfo
 from typing import Callable, Optional
 
-from ..models import DailyStats
+from ..models import DailyStats, LevelProgress, Progress
 from ..store import CardStore, ReviewStore, SettingsStore
 from ..vocab.loader import Vocabulary
 from .models import Card, VocabWord
@@ -73,6 +73,19 @@ class DailyPlanner:
             finished=not due_words and new_remaining == 0,
         )
 
+    def progress(self, learned_days: int = 21) -> Progress:
+        """Per HSK level: words started, and words well learned (next review >= learned_days away)."""
+        start_level = self.settings.get_settings().start_level
+        cards = {c.word: c for c in self.cards.all_cards()}
+        levels = []
+        for level in sorted({w.level for w in self.vocab.words}):
+            words = [w.word for w in self.vocab.words if w.level == level]
+            mine = [cards[w] for w in words if w in cards]
+            learned = sum(1 for c in mine if not c.is_new and self.scheduler.interval(c.stability) >= learned_days)
+            levels.append(LevelProgress(level=level, total=len(words), started=len(mine), learned=learned,
+                                        skipped=level < start_level))
+        return Progress(levels=levels, learned_days=learned_days)
+
     def next_target(self, extra: bool = False, now: Optional[datetime] = None) -> Optional[Target]:
         now = now or self.clock()
         cards, settings, _, due_today, new_remaining, started = self._snapshot(now)
@@ -95,10 +108,16 @@ class DailyPlanner:
         v = self.vocab.get(card.word) or VocabWord(word=card.word, level=card.level, freq=0)
         return Target(vocab=v, card=card, is_new=False, reason=reason)
 
-    def known_words(self) -> list[str]:
+    def known_words(self, scope: str = "started", now: Optional[datetime] = None) -> list[str]:
         """Words a sentence may use: every word below the start level (taken as already known, never
-        scheduled) plus the words actually started, in study order. Follows the current start level."""
-        assumed = [w.word for w in self.vocab.words_below(self.settings.get_settings().start_level)]
+        scheduled) plus the words actually started, in study order. Follows the current start level.
+        scope="level" also allows every word at or below the highest level reached."""
+        below = self.settings.get_settings().start_level
+        if scope == "level":
+            below = max(below, self.today(now).level_reached + 1)
+        elif scope != "started":
+            raise ValueError(f"Unknown vocab scope {scope!r}; use started or level")
+        assumed = [w.word for w in self.vocab.words_below(below)]
         return list(dict.fromkeys(assumed + self.started_words()))
 
     def started_words(self) -> list[str]:

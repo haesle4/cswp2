@@ -13,10 +13,7 @@ final class LiveBackendUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["today.progress"].waitForExistence(timeout: 10))
         app.buttons["Generate"].tap()
         let english = app.staticTexts["prompt.english"]
-        let done = app.staticTexts["prompt.done"]
-        let appeared = english.waitForExistence(timeout: 120) || done.exists
-        XCTAssertTrue(appeared, "no sentence; error: \(app.staticTexts["prompt.error"].label)")
-        try XCTSkipIf(done.exists, "today's plan is already finished")
+        XCTAssertTrue(english.waitForExistence(timeout: 120), "no sentence; error: \(app.staticTexts["prompt.error"].label)")
 
         app.buttons["Submit"].tap()
         XCTAssertTrue(app.staticTexts["prompt.chinese"].waitForExistence(timeout: 5))
@@ -29,6 +26,6 @@ final class LiveBackendUITests: XCTestCase {
         app.buttons["Good"].tap()   // then the next question loads by itself
         // Once the next question is the active one, the graded question answers to its q<number> id.
         let moved = app.staticTexts["q\(number).chinese"].waitForExistence(timeout: 300)
-        XCTAssertTrue(moved || app.staticTexts["prompt.done"].exists, "no next question after grading")
+        XCTAssertTrue(moved, "no next question after grading")   // after today's plan it's extra practice
     }
 }

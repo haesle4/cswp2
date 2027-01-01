@@ -120,25 +120,24 @@ final class PracticeSession {
     }
 
     /// Fetches the next item and writes it below the last answer, or at the top of a new page
-    /// when this one is full or a new study day has begun. After "All done", this asks for extra practice.
+    /// when this one is full or a new study day has begun. Today's plan comes first; once it's finished the
+    /// backend carries on with extra practice (the words most likely to be forgotten), with no stop in between.
     func generate() async {
         guard canGenerate else { return }
-        let extra: Bool
-        if case .doneForToday = activity { extra = true } else { extra = false }
         gradeError = nil
         let slot = notebook.nextSlot(pageSize: pageSize)
         pendingSlot = slot
         activity = .loading
         navigator.show(slot == .newPage ? notebook.pages.count : notebook.pages.count - 1)
         do {
-            let response = try await api.next(extra: extra)
+            let response = try await api.next(extra: true)
             today = response.today
             if let item = response.item {
                 notebook.add(item, at: slot)
                 pendingSlot = nil
                 activity = .idle
             } else {
-                activity = .doneForToday(response.today)
+                activity = .doneForToday(response.today)   // nothing at all to practice (no words left or started)
             }
         } catch {
             activity = .failed(error.localizedDescription)

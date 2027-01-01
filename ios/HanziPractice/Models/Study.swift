@@ -36,6 +36,31 @@ struct DailyStats: Codable, Equatable, Sendable {
     }
 }
 
+/// Mirrors `Progress` in backend/app/models.py: per HSK level, words started and well learned.
+struct StudyProgress: Codable, Equatable, Sendable {
+    var levels: [LevelProgress]
+    /// A word counts as well learned once its next review is at least this many days away.
+    var learnedDays: Int
+
+    enum CodingKeys: String, CodingKey {
+        case levels
+        case learnedDays = "learned_days"
+    }
+}
+
+struct LevelProgress: Codable, Equatable, Sendable, Identifiable {
+    var level: Int
+    var total: Int
+    var started: Int
+    var learned: Int
+    /// Below the start level: counted as known, never studied.
+    var skipped: Bool
+
+    var id: Int { level }
+    var startedFraction: Double { total > 0 ? Double(started) / Double(total) : 0 }
+    var learnedFraction: Double { total > 0 ? Double(learned) / Double(total) : 0 }
+}
+
 struct NextResponse: Codable, Equatable, Sendable {
     let item: PracticeItem?
     let today: DailyStats
