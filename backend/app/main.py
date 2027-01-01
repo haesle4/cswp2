@@ -9,7 +9,7 @@ from fastapi import Depends, FastAPI, HTTPException
 
 from .container import build_service
 from .errors import AlreadyGradedError, GenerationError, NotFoundError
-from .models import DailyStats, NextResponse, ProgressExport, ReviewRequest, ReviewResponse, StudySettings
+from .models import DailyStats, NextResponse, Progress, ProgressExport, ReviewRequest, ReviewResponse, StudySettings
 from .service import PracticeService
 
 logging.basicConfig(level=logging.INFO)
@@ -53,6 +53,12 @@ def post_review(body: ReviewRequest, service: PracticeService = Depends(get_serv
 @app.get("/today", response_model=DailyStats)
 def get_today(service: PracticeService = Depends(get_service)) -> DailyStats:
     return service.today()
+
+
+@app.get("/progress", response_model=Progress)
+def get_progress(service: PracticeService = Depends(get_service)) -> Progress:
+    """Per HSK level: words started and words well learned."""
+    return service.progress()
 
 
 @app.get("/settings", response_model=StudySettings)

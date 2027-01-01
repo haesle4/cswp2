@@ -41,6 +41,19 @@ class DailyStats(BaseModel):
     finished: bool
 
 
+class LevelProgress(BaseModel):
+    level: int
+    total: int = Field(description="Words in this HSK level")
+    started: int = Field(description="Words introduced so far")
+    learned: int = Field(description="Started words whose next review is at least `learned_days` away")
+    skipped: bool = Field(description="Below the start level: counted as known, never studied")
+
+
+class Progress(BaseModel):
+    levels: list[LevelProgress]
+    learned_days: int = Field(description="Review interval (days) from which a word counts as well learned")
+
+
 class NextResponse(BaseModel):
     item: Optional[PracticeItem] = Field(None, description="null when today's plan is finished")
     today: DailyStats

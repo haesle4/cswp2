@@ -7,7 +7,9 @@ struct TopToolbar: View {
     let settingsEditor: StudySettingsEditor
     let backup: DataBackup
     let serverAddress: ServerAddressEditor
+    let progress: ProgressLoader
     @State private var showingSettings = false
+    @State private var showingProgress = false
 
     var body: some View {
         HStack(spacing: 4) {
@@ -19,6 +21,17 @@ struct TopToolbar: View {
             .popover(isPresented: $showingSettings, arrowEdge: .top) {
                 SessionSettingsView(editor: settingsEditor, today: session.today, backup: backup,
                                     serverAddress: serverAddress, isPresented: $showingSettings)
+            }
+
+            Button {
+                showingProgress = true
+            } label: {
+                Label("Progress", systemImage: "chart.bar")
+            }
+            .padding(.leading, 12)
+            .accessibilityIdentifier("toolbar.progress")
+            .popover(isPresented: $showingProgress, arrowEdge: .top) {
+                ProgressPopover(loader: progress)
             }
 
             Spacer()

@@ -1,6 +1,6 @@
 # Hanzi Practice
 
-An iPad app for practicing handwritten Chinese. Tap **Generate** to see an English sentence. Write the Chinese by hand on the page, then tap **Submit** to reveal the correct sentence. Grade yourself (Again / Hard / Good / Easy): FSRS schedules the word's next review and the next question appears below the answer.
+An iPad app for practicing handwritten Chinese. Tap **Generate** to see an English sentence. Write the Chinese by hand on the page, then tap **Submit** to reveal the correct sentence. Grade yourself (Again / Hard / Good / Easy): FSRS schedules the word's next review and the next question appears below the answer. Once today's plan is done, questions keep coming as extra practice with the words you're most likely to forget; the counter at the bottom right shows when you've reached the daily goal.
 
 The page is a notebook, laid out like a worksheet: each question is numbered in black, you write under it in blue, the red answer appears just below your writing with its pinyin under it (written word by word, e.g. "Wǒ xǐhuan lǎoshī."), and the next question goes below that. The backend makes the pinyin with [pypinyin](https://github.com/mozillazh/python-pinyin): words are found in the HSK list, which gives dictionary tones (xǐhuan, nǎr), and pypinyin reads the remaining characters (`backend/app/pinyin.py`). If you update an older backend, run `.venv/bin/pip install -r requirements.txt`. A new page starts when the page is full or a new study day begins (4 am). Swipe with **two fingers** (or use ‹ › at the top) to flip back through every page. One finger and the Pencil always write, on any page. The notebook is saved on the iPad (`Documents/Notebook`).
 
@@ -47,7 +47,7 @@ Live end-to-end UI test: see `ios/HanziPracticeUITests/LiveBackendUITests.swift`
 ## API
 | Method | Path | Body → Response |
 |---|---|---|
-| GET | `/next?extra=false` | → `{item, today}`. `item` is null when today's plan is finished; `extra=true` gives extra practice |
+| GET | `/next?extra=false` | → `{item, today}`. `item` is null when today's plan is finished; `extra=true` carries on with extra practice instead (the app always asks this way, so practice never stops at the daily goal) |
 | POST | `/reviews` | `{item_id, grade: 1-4}` → `{cards: [{word, due, interval_days, stability, difficulty}], today}` |
 | GET | `/today` | → `{done, total, due_remaining, new_remaining, new_per_day, level_reached, introduced, vocab_total, finished}` |
 | GET / PUT | `/settings` | `{new_per_day, start_level}` |
@@ -84,7 +84,7 @@ Each piece sits behind a small interface. Swaps are wired in one place per side:
 | Writing tools (highlighter, colors, eraser mode) | `ios/HanziPractice/Canvas/DrawingTool.swift` |
 | New backend calls | `Services/PracticeAPI.swift` (protocol) + `HTTPPracticeAPI.swift` + `MockPracticeAPI.swift` |
 | Grade buttons | `UI/GradeButtons.swift`, shown by `UI/BottomActionBar.swift` |
-| "All done" / loading / blank next page | `UI/AssignmentPage.swift` (`PendingLine`, `BlankPage`) |
+| Loading spinner / error / blank next page | `UI/AssignmentPage.swift` (`PendingLine`, `BlankPage`) |
 | Today counter | `UI/BottomActionBar.swift` (`TodayProgressView`) |
 | More session settings | `UI/SessionSettingsView.swift` + `Session/StudySettingsEditor.swift` |
 | Backend address | `ios/HanziPractice/Config/AppConfig.swift` |

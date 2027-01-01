@@ -67,6 +67,17 @@ actor MockPracticeAPI: PracticeAPI {
         return settings
     }
 
+    /// Real HSK 3.0 level sizes; everything in the mock deck counts as HSK 1.
+    func fetchProgress() async throws -> StudyProgress {
+        let learned = started.filter { word in graded.contains { items[$0]?.word == word } }.count / 2
+        return StudyProgress(levels: [
+            LevelProgress(level: 1, total: 500, started: started.count, learned: learned, skipped: false),
+            LevelProgress(level: 2, total: 772, started: 0, learned: 0, skipped: false),
+            LevelProgress(level: 3, total: 973, started: 0, learned: 0, skipped: false),
+            LevelProgress(level: 4, total: 1000, started: 0, learned: 0, skipped: false),
+        ], learnedDays: 21)
+    }
+
     /// Same shape as the backend's GET /export, in miniature.
     func exportProgress() async throws -> Data {
         let snapshot: [String: Any] = [

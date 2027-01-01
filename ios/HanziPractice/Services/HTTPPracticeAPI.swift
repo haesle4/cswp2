@@ -28,4 +28,8 @@ struct HTTPPracticeAPI: PracticeAPI {
     func exportProgress() async throws -> Data {
         try await client.getData("export")
     }
+
+    func fetchProgress() async throws -> StudyProgress {
+        try await client.get("progress")
+    }
 }

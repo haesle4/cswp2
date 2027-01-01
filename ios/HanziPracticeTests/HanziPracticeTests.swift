@@ -33,6 +33,37 @@ final class DecodingTests: XCTestCase {
         XCTAssertEqual(item.pinyin, "")                  // items saved before pinyin existed still load
     }
 
+    func testTatoebaSentenceLinksToItsSource() throws {
+        let json = #"{"id":"a","english":"I have something on.","chinese":"我有一点儿事。","meta":{"generator":"tatoeba","source_id":1234,"source_url":"https://tatoeba.org/en/sentences/show/1234","license":"CC BY 2.0 FR"}}"#
+        let item = try JSONDecoder().decode(PracticeItem.self, from: json.data(using: .utf8)!)
+        XCTAssertEqual(item.tatoebaURL?.absoluteString, "https://tatoeba.org/en/sentences/show/1234")
+        XCTAssertFalse(item.isWordOnly)
+        let written = PracticeItem(english: "I like it.", chinese: "我喜欢。", targetWords: ["喜欢"], meta: ["generator": .string("llm")])
+        XCTAssertNil(written.tatoebaURL)
+        XCTAssertGreaterThan(PageLayout.answerHeight(item, pageWidth: 834),
+                             PageLayout.answerHeight(PracticeItem(english: item.english, chinese: item.chinese, targetWords: []), pageWidth: 834))
+    }
+
+    func testProgressDecodes() throws {
+        let json = #"{"levels":[{"level":1,"total":500,"started":120,"learned":30,"skipped":false},{"level":2,"total":772,"started":0,"learned":0,"skipped":false}],"learned_days":21}"#
+        let p = try JSONDecoder().decode(StudyProgress.self, from: json.data(using: .utf8)!)
+        XCTAssertEqual(p.learnedDays, 21)
+        XCTAssertEqual(p.levels[0].startedFraction, 0.24, accuracy: 1e-9)
+        XCTAssertEqual(p.levels[0].learnedFraction, 0.06, accuracy: 1e-9)
+        XCTAssertEqual(p.levels[1].startedFraction, 0)
+    }
+
+    @MainActor
+    func testProgressLoaderReportsUnavailableServer() async {
+        let loader = ProgressLoader(api: FailingAPI())
+        await loader.load()
+        guard case .failed = loader.status else { return XCTFail("expected failure, got \(loader.status)") }
+        let mock = ProgressLoader(api: MockPracticeAPI(latency: .zero))
+        await mock.load()
+        guard case .loaded(let p) = mock.status else { return XCTFail("expected progress") }
+        XCTAssertEqual(p.levels.map(\.level), [1, 2, 3, 4])
+    }
+
     func testPinyinDecodesAndRoundTrips() throws {
         let json = #"{"id":"a","english":"I like it.","chinese":"我喜欢。","pinyin":"Wǒ xǐhuan."}"#
         let item = try JSONDecoder().decode(PracticeItem.self, from: json.data(using: .utf8)!)
@@ -114,8 +145,11 @@ final class PracticeSessionTests: XCTestCase {
         XCTAssertEqual(s.notebook.pages[0].entries[0].grade, .good)
 
         await s.submit()
-        await s.grade(.easy)   // last new word of the day (mock plan = 2)
-        guard case .doneForToday = s.phase else { return XCTFail("expected 'All done', got \(s.phase)") }
+        await s.grade(.easy)   // last new word of the day (mock plan = 2): carries straight on with extra practice
+        guard case .prompting(let extra) = s.phase else { return XCTFail("expected an extra question, got \(s.phase)") }
+        XCTAssertFalse(extra.isNewWord)
+        XCTAssertEqual(s.today?.finished, true)
+        XCTAssertEqual(s.activeEntry?.number, 3)
     }
 
     func testFailedGradeDoesNotMoveOn() async {
@@ -236,21 +270,19 @@ final class PracticeSessionTests: XCTestCase {
         XCTAssertTrue(relaunched.canGrade)
     }
 
-    func testDoneForTodayThenExtra() async {
+    func testAfterThePlanExtraPracticeFollowsWithNoStop() async {
         let s = session()
         for _ in 0..<2 {
             await s.generate(); await s.submit(); await s.grade(.easy)
         }
-        await s.generate()
-        guard case .doneForToday(let stats) = s.phase else { return XCTFail("expected done, got \(s.phase)") }
-        XCTAssertTrue(stats.finished)
-        XCTAssertEqual(s.notebook.pages[0].entries.count, 2, "'All done' is not a question")
-        guard case .below = s.pendingSlot else { return XCTFail("'All done' shows below the last answer") }
-
-        await s.generate()   // after "done", Generate asks for extra practice
-        guard case .prompting(let extra) = s.phase else { return XCTFail("expected extra item, got \(s.phase)") }
-        XCTAssertFalse(extra.isNewWord)
-        XCTAssertEqual(s.activeEntry?.number, 3)
+        for number in 3...4 {   // the plan is finished: every Generate is another extra question
+            await s.generate()
+            guard case .prompting(let extra) = s.phase else { return XCTFail("expected extra item, got \(s.phase)") }
+            XCTAssertFalse(extra.isNewWord)
+            XCTAssertEqual(s.activeEntry?.number, number)
+            await s.submit(); await s.grade(.good)
+        }
+        XCTAssertEqual(s.today?.finished, true)
     }
 
     func testCannotGradeBeforeReveal() async {
