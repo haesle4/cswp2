@@ -15,6 +15,20 @@ final class PracticeFlowUITests: XCTestCase {
         attach(app, name: "progress")
     }
 
+    func testSessionSettingsSwitchSentenceSource() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-mockAPI", "-resetNotebook"]
+        app.launch()
+        app.buttons["Session"].tap()
+        let qwen = app.segmentedControls["settings.sentenceSource"].buttons["Qwen"]
+        XCTAssertTrue(qwen.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.segmentedControls["settings.sentenceSource"].buttons["Tatoeba"].isSelected, "Tatoeba is the default")
+        qwen.tap()
+        XCTAssertTrue(qwen.isSelected)
+        XCTAssertTrue(app.staticTexts["Every sentence is written on your Mac by the local Qwen model."].exists)
+        attach(app, name: "session settings")
+    }
+
     func testGenerateWriteSubmitReveal() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-mockAPI", "-resetNotebook"]

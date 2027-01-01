@@ -32,6 +32,17 @@ struct SessionSettingsView: View {
                     .font(.footnote).foregroundStyle(.secondary)
             }
 
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Sentences from")
+                Picker("Sentences from", selection: $editor.settings.sentenceSource) {
+                    ForEach(SentenceSource.allCases) { Text($0.label).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("settings.sentenceSource")
+                Text(editor.settings.sentenceSource.explanation)
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+
             if let today {
                 Text("\(today.introduced) of \(today.vocabTotal) words started · reached HSK \(today.levelReached)")
                     .font(.footnote)

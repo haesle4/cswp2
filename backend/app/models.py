@@ -4,7 +4,7 @@ If you change a model here, update its mirror in ios/HanziPractice/Models/.
 New, experimental data goes in `meta` first, so old app builds keep decoding.
 """
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -77,9 +77,15 @@ class ReviewResponse(BaseModel):
     today: DailyStats
 
 
+SentenceSource = Literal["tatoeba", "qwen"]   # see container.build_generators
+
+
 class StudySettings(BaseModel):
     new_per_day: int = Field(10, ge=1, le=50)
     start_level: int = Field(1, ge=1, le=4)
+    # Where sentences come from: "tatoeba" = a real Tatoeba sentence (the LLM writes one when none fits),
+    # "qwen" = always written by the local LLM.
+    sentence_source: SentenceSource = "tatoeba"
 
 
 class ExportedItem(BaseModel):

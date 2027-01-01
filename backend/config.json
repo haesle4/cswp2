@@ -11,7 +11,6 @@
     "think": false
   },
   "generation": {
-    "sentence_source": "tatoeba_then_llm",
     "script": "Simplified",
     "max_retries": 3,
     "recent_window": 10,

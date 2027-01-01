@@ -96,12 +96,42 @@ struct ReviewResponse: Codable, Equatable, Sendable {
 struct StudySettings: Codable, Equatable, Sendable {
     var newPerDay: Int
     var startLevel: Int
+    var sentenceSource: SentenceSource = .tatoeba
     enum CodingKeys: String, CodingKey {
         case newPerDay = "new_per_day"
         case startLevel = "start_level"
+        case sentenceSource = "sentence_source"
     }
     static let newPerDayRange = 1...50
     static let levels = 1...4
+}
+
+extension StudySettings {
+    /// Older servers don't send `sentence_source`; they always use Tatoeba first.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        newPerDay = try c.decode(Int.self, forKey: .newPerDay)
+        startLevel = try c.decode(Int.self, forKey: .startLevel)
+        sentenceSource = try c.decodeIfPresent(SentenceSource.self, forKey: .sentenceSource) ?? .tatoeba
+    }
+}
+
+/// Where practice sentences come from. Mirrors `SentenceSource` in backend/app/models.py.
+enum SentenceSource: String, Codable, CaseIterable, Identifiable, Sendable {
+    case tatoeba, qwen
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .tatoeba: "Tatoeba"
+        case .qwen: "Qwen"
+        }
+    }
+    var explanation: String {
+        switch self {
+        case .tatoeba: "Real sentences by Tatoeba volunteers, with human translations. When none fits, Qwen writes one."
+        case .qwen: "Every sentence is written on your Mac by the local Qwen model."
+        }
+    }
 }
 
 enum IntervalFormatter {

@@ -83,7 +83,8 @@ actor MockPracticeAPI: PracticeAPI {
         let snapshot: [String: Any] = [
             "format": "hanzi-practice-progress", "version": 1,
             "exported_at": ISO8601DateFormatter().string(from: Date()),
-            "settings": ["new_per_day": settings.newPerDay, "start_level": settings.startLevel],
+            "settings": ["new_per_day": settings.newPerDay, "start_level": settings.startLevel,
+                         "sentence_source": settings.sentenceSource.rawValue],
             "cards": started.map { ["word": $0, "level": 1] },
             "reviews": graded.compactMap { items[$0].map { ["word": $0.word] } },
             "items": items.map { id, entry in ["item": ["id": id, "chinese": entry.chinese], "graded": graded.contains(id)] },

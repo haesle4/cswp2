@@ -42,7 +42,8 @@ def build_llm(cfg: dict) -> LLMClient:
     raise ValueError(f"Unknown llm.provider {provider!r} in config.json")
 
 
-def build_generator(cfg: dict) -> SentenceGenerator:
+def build_generators(cfg: dict) -> dict[str, SentenceGenerator]:
+    """One generator per sentence source the learner can pick (StudySettings.sentence_source)."""
     gen = cfg.get("generation", {})
     llm = build_llm(cfg)
     writer = LLMSentenceGenerator(llm, script=gen.get("script", "Simplified"),
@@ -50,12 +51,9 @@ def build_generator(cfg: dict) -> SentenceGenerator:
                                   max_unseen_chars=gen.get("max_unseen_chars", 0),
                                   naturalness=build_naturalness(gen.get("naturalness", "off"), llm,
                                                                 gen.get("naturalness_min_score", 4)))
-    source = gen.get("sentence_source", "llm")
-    if source == "llm":
-        return writer
-    if source == "tatoeba_then_llm":   # real Tatoeba sentences first, the LLM when none fits
-        return CorpusFirstGenerator(SentenceBank.load(), fallback=writer)
-    raise ValueError(f"Unknown generation.sentence_source {source!r}; use 'llm' or 'tatoeba_then_llm'")
+    return {"qwen": writer,
+            # real Tatoeba sentences first, the LLM when none fits
+            "tatoeba": CorpusFirstGenerator(SentenceBank.load(), fallback=writer)}
 
 
 def build_scheduler(cfg: dict) -> Scheduler:
@@ -72,7 +70,7 @@ def build_service(cfg: dict | None = None) -> PracticeService:
     scheduler = build_scheduler(cfg)
     planner = DailyPlanner(vocab, cards=store, reviews=store, settings=store, scheduler=scheduler,
                            day_start_hour=cfg.get("srs", {}).get("day_start_hour", 4))
-    return PracticeService(planner=planner, scheduler=scheduler, generator=build_generator(cfg),
+    return PracticeService(planner=planner, scheduler=scheduler, generator=build_generators(cfg),
                            picker=VariationPicker(dimensions=cfg.get("variation", {}).get("dimensions")), cards=store, reviews=store, items=store, settings=store,
                            recent_window=cfg.get("generation", {}).get("recent_window", 10),
                            min_known_words=cfg.get("generation", {}).get("min_known_words", 20),

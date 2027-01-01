@@ -63,9 +63,10 @@ private struct EntryView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier(id("english"))
                 }
-                Text(caption)
+                Text(RevealText.caption(entry.item, revealed: entry.revealed, grade: entry.grade ?? pendingGrade))
                     .font(.caption)
                     .foregroundStyle(.gray)
+                    .lineLimit(1)   // PageLayout reserves one caption line
                     .padding(.leading, PageLayout.numberColumn)
                     .accessibilityIdentifier(id("caption"))
             }
@@ -74,7 +75,7 @@ private struct EntryView: View {
 
             if entry.revealed {
                 VStack(alignment: .leading, spacing: PageLayout.pinyinGap) {
-                    Text(entry.item.chinese)
+                    Text(RevealText.answer(entry.item))   // the tested word underlined
                         .font(.system(size: PageLayout.answerFontSize))
                         .foregroundStyle(AssignmentPage.answerRed)
                         .fixedSize(horizontal: false, vertical: true)
@@ -89,7 +90,7 @@ private struct EntryView: View {
                     if let source = entry.item.tatoebaURL {
                         Link("Sentence from Tatoeba", destination: source)
                             .font(.system(size: PageLayout.creditFontSize))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.black)
                             .padding(.top, PageLayout.creditGap - PageLayout.pinyinGap)
                             .accessibilityIdentifier(id("credit"))
                     }
@@ -103,14 +104,6 @@ private struct EntryView: View {
     }
 
     private func id(_ part: String) -> String { isActive ? "prompt.\(part)" : "q\(entry.number).\(part)" }
-
-    /// "New word · HSK 1 · Good"
-    private var caption: String {
-        var parts = [entry.item.isNewWord ? "New word" : "Review"]
-        if let level = entry.item.targets.first?.level { parts.append("HSK \(level)") }
-        if let grade = entry.grade ?? pendingGrade { parts.append(grade.title) }
-        return parts.joined(separator: " · ")
-    }
 }
 
 /// Where the next question is about to go: its number with a spinner, or an error.

@@ -1,7 +1,7 @@
 """Application logic, independent of HTTP. Routes in main.py call this."""
 from dataclasses import asdict
 from datetime import datetime, timezone
-from typing import Callable
+from typing import Callable, Mapping
 
 from .errors import AlreadyGradedError, NotFoundError
 from .generator import SentenceGenerator, word_only_item
@@ -21,14 +21,15 @@ def utcnow() -> datetime:
 
 
 class PracticeService:
-    def __init__(self, planner: DailyPlanner, scheduler: Scheduler, generator: SentenceGenerator,
+    def __init__(self, planner: DailyPlanner, scheduler: Scheduler,
+                 generator: SentenceGenerator | Mapping[str, SentenceGenerator],
                  picker: VariationPicker, cards: CardStore, reviews: ReviewStore, items: ItemStore,
                  settings: SettingsStore, clock: Callable[[], datetime] = utcnow, recent_window: int = 10,
                  min_known_words: int = 20, sentences_from_level: int = 2,
                  romanizer: Romanizer | None = None, vocab_scope: str = "started"):
         self.planner = planner
         self.scheduler = scheduler
-        self.generator = generator
+        self.generator = generator   # one generator, or one per StudySettings.sentence_source
         self.picker = picker
         self.cards = cards
         self.reviews = reviews
@@ -61,7 +62,7 @@ class PracticeService:
         else:
             allowed = allowed_chars(known, [target.vocab.word])
             spec = self.picker.pick(today.level_reached, allowed, self.items.recent_items(self.recent_window))
-            item = self.generator.generate(target.vocab, spec, allowed, known)
+            item = self._generator().generate(target.vocab, spec, allowed, known)
 
         if self.romanizer is not None:
             item.pinyin = self.romanizer.romanize(item.chinese)
@@ -71,6 +72,12 @@ class PracticeService:
         item.meta["reason"] = target.reason
         self.items.save_item(item)
         return NextResponse(item=item, today=today)
+
+    def _generator(self) -> SentenceGenerator:
+        """The generator for the learner's chosen sentence source."""
+        if isinstance(self.generator, Mapping):
+            return self.generator[self.settings.get_settings().sentence_source]
+        return self.generator
 
     def review(self, item_id: str, grade: int) -> ReviewResponse:
         found = self.items.get_item(item_id)
