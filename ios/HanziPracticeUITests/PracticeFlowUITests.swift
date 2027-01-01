@@ -72,6 +72,7 @@ final class PracticeFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["prompt.caption"].label.hasPrefix("Review"), "an extra question, not a new word")
         XCTAssertTrue(waitForLabel(progress, "Today 3 / 3"))
         XCTAssertFalse(app.staticTexts["prompt.done"].exists, "no 'All done' message")
+        XCTAssertEqual(app.staticTexts["today.remaining"].label, "0 due · 0 new left", "no 'All done' under the counter either")
         attach(app, name: "4-extra-practice")
 
         // Page 1 was full, so question 4 started page 2. Turn back to page 1 and forward again.

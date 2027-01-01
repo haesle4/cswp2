@@ -105,9 +105,10 @@ struct TodayProgressView: View {
             ProgressView(value: Double(today.done), total: Double(max(today.total, 1)))
                 .frame(width: 160)
                 .tint(today.finished ? .green : .accentColor)
-            Text(today.finished ? "All done" : "\(today.dueRemaining) due · \(today.newRemaining) new left")
+            Text("\(today.dueRemaining) due · \(today.newRemaining) new left")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                .accessibilityIdentifier("today.remaining")
         }
     }
 }
