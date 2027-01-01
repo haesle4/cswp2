@@ -76,3 +76,21 @@ def test_settings_accept_hsk5_plus_only(env):
     e = env()
     assert e.client.put("/settings", json={"new_per_day": 3, "start_level": 5}).status_code == 200
     assert e.client.put("/settings", json={"new_per_day": 3, "start_level": 6}).status_code == 422
+
+
+def test_single_words_until_enough_words_are_seen(env):
+    e = env(min_known_words=2)
+    guideline(e, 1)
+    first = e.service.next().item
+    assert first.meta["generator"] == "word_only" and first.meta["fallback_reason"] == "fewer than 2 words seen"
+    e.service.review(first.id, 3)
+    second = e.service.next().item
+    assert second.meta["generator"] == "word_only"          # 1 word seen
+    e.service.review(second.id, 3)
+    assert e.service.next().item.meta["generator"] == "llm"  # 2 seen: sentences start
+
+
+def test_levels_below_the_start_count_as_seen(env):
+    e = env(min_known_words=5)
+    guideline(e, 2)   # all five HSK 1 words count as seen
+    assert e.service.next().item.meta["generator"] == "llm"

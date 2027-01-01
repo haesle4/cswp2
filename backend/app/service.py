@@ -37,7 +37,9 @@ class PracticeService:
         self.settings = settings
         self.clock = clock
         self.recent_window = recent_window
-        self.min_known_words = min_known_words   # below this, sentences are near impossible: practice words
+        # Until the learner has seen this many words (started, or in a level below the start level),
+        # every prompt is the word itself: sentences need a vocabulary to be built from.
+        self.min_known_words = min_known_words
         self.sentences_from_level = sentences_from_level   # below this HSK level, every prompt is the word itself
         self.romanizer = romanizer   # None = no pinyin
         self.vocab_scope = vocab_scope   # "started", or "level": any word up to the level reached
@@ -58,17 +60,18 @@ class PracticeService:
         if target is None:
             return NextResponse(item=None, today=today)
 
-        known = self.planner.known_words(self.vocab_scope, now)
+        known = self.planner.known_words(self.vocab_scope, now)   # the characters' safety net
+        seen = self.planner.known_vocab()                           # words started + levels below the start
         # The learner's level: the highest level started (or skipped), counting a new word about to be introduced.
         level = max(today.level_reached, target.vocab.level if target.is_new else 0)
         if level < self.sentences_from_level:
             item = word_only_item(target.vocab, f"still on HSK {level}; sentences start at HSK {self.sentences_from_level}")
-        elif len(known) < self.min_known_words:
-            item = word_only_item(target.vocab, f"fewer than {self.min_known_words} words known")
+        elif len(seen) < self.min_known_words:
+            item = word_only_item(target.vocab, f"fewer than {self.min_known_words} words seen")
         else:
             allowed = allowed_chars(known, [target.vocab.word])
             spec = self.picker.pick(today.level_reached, allowed, self.items.recent_items(self.recent_window))
-            words = self.planner.known_vocab() if self.vocab_prompt == "guideline" else known
+            words = seen if self.vocab_prompt == "guideline" else known
             item = self._generator().generate(target.vocab, spec, allowed, words)
 
         if self.romanizer is not None:
