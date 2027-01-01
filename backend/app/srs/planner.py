@@ -24,13 +24,14 @@ class Target:
     vocab: VocabWord
     card: Card           # a blank Card for a new word
     is_new: bool
-    reason: str          # "due", "new", "due_today", "extra"
+    reason: str          # "due", "new", "due_today", "extra", "extra_new"
 
 
 class DailyPlanner:
     def __init__(self, vocab: Vocabulary, cards: CardStore, reviews: ReviewStore,
                  settings: SettingsStore, scheduler: Scheduler, day_start_hour: int = 4,
-                 tz: Optional[tzinfo] = None, clock: Callable[[], datetime] = utcnow):
+                 tz: Optional[tzinfo] = None, clock: Callable[[], datetime] = utcnow,
+                 extra_reviews_per_new: int = 3):
         self.vocab = vocab
         self.cards = cards
         self.reviews = reviews
@@ -39,6 +40,7 @@ class DailyPlanner:
         self.day_start_hour = day_start_hour
         self.tz = tz            # None = the Mac's local time zone
         self.clock = clock
+        self.extra_reviews_per_new = extra_reviews_per_new   # extra practice: a new word after this many reviews
 
     def day_bounds(self, now: datetime) -> tuple[datetime, datetime]:
         """[start, end) of the study day containing `now`. Days roll over at day_start_hour."""
@@ -66,12 +68,19 @@ class DailyPlanner:
         due_words = {c.word for c in due_today}
         done = len(reviewed_today - due_words)
         level_reached = max([c.level for c in cards] + [settings.start_level])
+        start, _ = self.day_bounds(now)
+        logs = self.reviews.all_reviews()
+        first = sum(1 for g in logs if g.s_before is None)
+        first_today = sum(1 for g in logs if g.s_before is None and g.reviewed_at >= start)
+        graded_today = sum(1 for g in logs if g.reviewed_at >= start)
         return DailyStats(
             done=done, total=done + len(due_words) + new_remaining,
             due_remaining=len(due_words), new_remaining=new_remaining,
             new_per_day=settings.new_per_day, level_reached=level_reached,
             introduced=len(cards), vocab_total=len(self.vocab),
             finished=not due_words and new_remaining == 0,
+            reviews_today=graded_today - first_today, new_today=first_today,
+            reviews_total=len(logs) - first, words_seen=first,
         )
 
     def progress(self, learned_days: int = 21) -> Progress:
@@ -101,9 +110,25 @@ class DailyPlanner:
                 return Target(vocab=v, card=Card(word=v.word, level=v.level), is_new=True, reason="new")
         if due_today:
             return self._target(min(due_today, key=lambda c: c.due), "due_today")
-        if extra and cards:
+        if not extra:
+            return None
+        if not cards or self._reviews_since_new(now) >= self.extra_reviews_per_new:
+            v = self.vocab.next_new(started, settings.start_level)
+            if v:
+                return Target(vocab=v, card=Card(word=v.word, level=v.level), is_new=True, reason="extra_new")
+        if cards:
             return self._target(min(cards, key=r), "extra")
         return None
+
+    def _reviews_since_new(self, now: datetime) -> int:
+        """Reviews graded today since the last word tested for the first time (all of today's if none)."""
+        start, _ = self.day_bounds(now)
+        count = 0
+        for g in reversed(self.reviews.reviews_since(start)):
+            if g.s_before is None:
+                break
+            count += 1
+        return count
 
     def _target(self, card: Card, reason: str) -> Target:
         v = self.vocab.get(card.word) or VocabWord(word=card.word, level=card.level, freq=0)

@@ -99,9 +99,13 @@ final class PracticeFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Submit"].waitForEnabled(timeout: 5))
         XCTAssertEqual(app.staticTexts["prompt.number"].label, "4)")
         XCTAssertTrue(app.staticTexts["prompt.caption"].label.hasPrefix("Review"), "an extra question, not a new word")
-        XCTAssertTrue(waitForLabel(progress, "Today 3 / 3"))
+        // Once the plan is done, the counter becomes the tracker.
+        let tracker = app.staticTexts["tracker.today"]
+        XCTAssertTrue(tracker.waitForExistence(timeout: 5))
+        XCTAssertEqual(tracker.label, "Today 0 reviews · 3 new")
+        XCTAssertEqual(app.staticTexts["tracker.total"].label, "All time 0 reviews · 3 words")
+        XCTAssertFalse(progress.exists)
         XCTAssertFalse(app.staticTexts["prompt.done"].exists, "no 'All done' message")
-        XCTAssertEqual(app.staticTexts["today.remaining"].label, "0 due · 0 new left", "no 'All done' under the counter either")
         attach(app, name: "4-extra-practice")
 
         // Page 1 was full, so question 4 started page 2. Turn back to page 1 and forward again.

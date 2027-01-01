@@ -30,6 +30,7 @@
     "desired_retention": 0.9,
     "maximum_interval_days": 36500,
     "day_start_hour": 4,
+    "extra_reviews_per_new": 3,
     "w": null
   }
 }

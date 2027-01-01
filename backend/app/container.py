@@ -70,7 +70,8 @@ def build_service(cfg: dict | None = None) -> PracticeService:
     vocab = Vocabulary.load(cfg.get("vocab_file", "hsk30_1-4.json"))
     scheduler = build_scheduler(cfg)
     planner = DailyPlanner(vocab, cards=store, reviews=store, settings=store, scheduler=scheduler,
-                           day_start_hour=cfg.get("srs", {}).get("day_start_hour", 4))
+                           day_start_hour=cfg.get("srs", {}).get("day_start_hour", 4),
+                           extra_reviews_per_new=cfg.get("srs", {}).get("extra_reviews_per_new", 3))
     return PracticeService(planner=planner, scheduler=scheduler, generator=build_generators(cfg),
                            picker=VariationPicker(dimensions=cfg.get("variation", {}).get("dimensions")), cards=store, reviews=store, items=store, settings=store,
                            recent_window=cfg.get("generation", {}).get("recent_window", 10),

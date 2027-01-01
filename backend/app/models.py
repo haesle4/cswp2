@@ -39,6 +39,10 @@ class DailyStats(BaseModel):
     introduced: int = Field(description="Words started so far")
     vocab_total: int
     finished: bool
+    reviews_today: int = Field(0, description="Cards graded today for words seen before")
+    new_today: int = Field(0, description="Words tested for the first time today")
+    reviews_total: int = Field(0, description="All-time cards graded for words seen before")
+    words_seen: int = Field(0, description="All-time words tested at least once")
 
 
 class LevelProgress(BaseModel):

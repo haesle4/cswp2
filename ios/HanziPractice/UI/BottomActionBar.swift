@@ -93,11 +93,37 @@ private struct ActionButtonStyle: PrimitiveButtonStyle {
     }
 }
 
-/// "Today 4 / 12" with a thin bar and what's left.
+/// "Today 4 / 12" with a thin bar and what's left while today's plan runs; once it's done,
+/// the tracker: today's reviews and new words, and the all-time totals.
 struct TodayProgressView: View {
     let today: DailyStats
 
     var body: some View {
+        if today.finished {
+            tracker
+        } else {
+            plan
+        }
+    }
+
+    private var tracker: some View {
+        VStack(alignment: .trailing, spacing: 4) {
+            HStack(spacing: 6) {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+                    .accessibilityHidden(true)
+                Text(today.trackerToday)
+                    .accessibilityIdentifier("tracker.today")
+            }
+            .font(.headline.monospacedDigit())
+            Text(today.trackerAllTime)
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("tracker.total")
+        }
+    }
+
+    private var plan: some View {
         VStack(alignment: .trailing, spacing: 4) {
             Text("Today \(today.done) / \(today.total)")
                 .font(.headline.monospacedDigit())

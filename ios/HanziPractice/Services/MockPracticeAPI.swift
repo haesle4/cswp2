@@ -1,7 +1,8 @@
 import Foundation
 
 /// Offline PracticeAPI with a tiny deck, for previews, tests and running without the backend.
-/// Behaves like the real planner in miniature: N new words per day, then "done", then extra.
+/// Behaves like the real planner in miniature: N new words per day, then "done", then extra
+/// practice (a new word after every 3 reviews, while the deck lasts).
 actor MockPracticeAPI: PracticeAPI {
     private struct Entry { let word: String; let english: String; let chinese: String; let pinyin: String }
     private let deck: [Entry] = [
@@ -15,6 +16,8 @@ actor MockPracticeAPI: PracticeAPI {
     private var started: [String] = []
     private var items: [String: Entry] = [:]
     private var graded: Set<String> = []
+    private var reviews = 0
+    private var reviewsSinceNew = 0
     private let latency: Duration
 
     init(latency: Duration = .milliseconds(300), newPerDay: Int = 3) {
@@ -26,14 +29,17 @@ actor MockPracticeAPI: PracticeAPI {
         let newLeft = max(0, min(settings.newPerDay, deck.count) - started.count)
         return DailyStats(done: started.count, total: started.count + newLeft, dueRemaining: 0,
                           newRemaining: newLeft, newPerDay: settings.newPerDay, levelReached: 1,
-                          introduced: started.count, vocabTotal: 3181, finished: newLeft == 0)
+                          introduced: started.count, vocabTotal: 3181, finished: newLeft == 0,
+                          reviewsToday: reviews, newToday: started.count,
+                          reviewsTotal: reviews, wordsSeen: started.count)
     }
 
     func next(extra: Bool) async throws -> NextResponse {
         try await Task.sleep(for: latency)
         let entry: Entry
         let isNew: Bool
-        if let fresh = deck.first(where: { !started.contains($0.word) }), !today.finished {
+        let fresh = deck.first(where: { !started.contains($0.word) })
+        if let fresh, !today.finished || (extra && reviewsSinceNew >= 3) {
             entry = fresh; isNew = true
         } else if extra, let any = deck.filter({ started.contains($0.word) }).randomElement() {
             entry = any; isNew = false
@@ -53,7 +59,11 @@ actor MockPracticeAPI: PracticeAPI {
         guard let entry = items[itemId] else { throw APIError.server(status: 404, detail: "Unknown practice item.") }
         guard !graded.contains(itemId) else { throw APIError.server(status: 409, detail: "This sentence was already graded.") }
         graded.insert(itemId)
-        if !started.contains(entry.word) { started.append(entry.word) }
+        if started.contains(entry.word) {
+            reviews += 1; reviewsSinceNew += 1
+        } else {
+            started.append(entry.word); reviewsSinceNew = 0
+        }
         let days = [0.4, 1.2, 3.2, 15.7][grade.rawValue - 1]
         return ReviewResponse(cards: [CardState(word: entry.word, due: "", intervalDays: days,
                                                 stability: days, difficulty: 5)], today: today)

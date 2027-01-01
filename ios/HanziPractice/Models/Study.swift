@@ -25,6 +25,11 @@ struct DailyStats: Codable, Equatable, Sendable {
     var introduced: Int
     var vocabTotal: Int
     var finished: Bool
+    /// Tracker counts: cards graded for words seen before, and words tested for the first time.
+    var reviewsToday = 0
+    var newToday = 0
+    var reviewsTotal = 0
+    var wordsSeen = 0
 
     enum CodingKeys: String, CodingKey {
         case done, total, finished, introduced
@@ -33,6 +38,44 @@ struct DailyStats: Codable, Equatable, Sendable {
         case newPerDay = "new_per_day"
         case levelReached = "level_reached"
         case vocabTotal = "vocab_total"
+        case reviewsToday = "reviews_today"
+        case newToday = "new_today"
+        case reviewsTotal = "reviews_total"
+        case wordsSeen = "words_seen"
+    }
+}
+
+extension DailyStats {
+    /// Older servers don't send the tracker counts; they show as zero until the server is restarted.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        done = try c.decode(Int.self, forKey: .done)
+        total = try c.decode(Int.self, forKey: .total)
+        dueRemaining = try c.decode(Int.self, forKey: .dueRemaining)
+        newRemaining = try c.decode(Int.self, forKey: .newRemaining)
+        newPerDay = try c.decode(Int.self, forKey: .newPerDay)
+        levelReached = try c.decode(Int.self, forKey: .levelReached)
+        introduced = try c.decode(Int.self, forKey: .introduced)
+        vocabTotal = try c.decode(Int.self, forKey: .vocabTotal)
+        finished = try c.decode(Bool.self, forKey: .finished)
+        reviewsToday = try c.decodeIfPresent(Int.self, forKey: .reviewsToday) ?? 0
+        newToday = try c.decodeIfPresent(Int.self, forKey: .newToday) ?? 0
+        reviewsTotal = try c.decodeIfPresent(Int.self, forKey: .reviewsTotal) ?? 0
+        wordsSeen = try c.decodeIfPresent(Int.self, forKey: .wordsSeen) ?? 0
+    }
+
+    /// "Today 24 reviews · 8 new"
+    var trackerToday: String {
+        "Today \(Self.count(reviewsToday, "review")) · \(newToday.formatted()) new"
+    }
+
+    /// "All time 1,240 reviews · 310 words"
+    var trackerAllTime: String {
+        "All time \(Self.count(reviewsTotal, "review")) · \(Self.count(wordsSeen, "word"))"
+    }
+
+    private static func count(_ n: Int, _ noun: String) -> String {
+        "\(n.formatted()) \(noun)\(n == 1 ? "" : "s")"
     }
 }
 

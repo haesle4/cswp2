@@ -71,6 +71,16 @@ final class DecodingTests: XCTestCase {
         XCTAssertTrue(StudySettings(newPerDay: 3, startLevel: 5).levelExplanation.contains("All of HSK 1–4"))
     }
 
+    func testTrackerCountsDecodeAndDefaultToZero() throws {
+        let base = #""done":3,"total":3,"due_remaining":0,"new_remaining":0,"new_per_day":3,"level_reached":1,"introduced":3,"vocab_total":3181,"finished":true"#
+        let old = try JSONDecoder().decode(DailyStats.self, from: Data("{\(base)}".utf8))   // a server from before the tracker
+        XCTAssertEqual([old.reviewsToday, old.newToday, old.reviewsTotal, old.wordsSeen], [0, 0, 0, 0])
+        let new = try JSONDecoder().decode(DailyStats.self, from: Data(
+            "{\(base),\"reviews_today\":1,\"new_today\":8,\"reviews_total\":1240,\"words_seen\":310}".utf8))
+        XCTAssertEqual(new.trackerToday, "Today 1 review · 8 new")
+        XCTAssertEqual(new.trackerAllTime, "All time 1,240 reviews · 310 words")
+    }
+
     func testSentenceSourceRoundTripsAndDefaultsToTatoeba() throws {
         let old = #"{"new_per_day":10,"start_level":2}"#   // a server from before the setting existed
         XCTAssertEqual(try JSONDecoder().decode(StudySettings.self, from: old.data(using: .utf8)!).sentenceSource, .tatoeba)
