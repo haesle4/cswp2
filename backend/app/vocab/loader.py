@@ -22,6 +22,15 @@ class Vocabulary:
         data = json.loads((VOCAB_DIR / filename).read_text(encoding="utf-8"))
         return cls([VocabWord(**d) for d in data])
 
+    @property
+    def max_level(self) -> int:
+        return max((w.level for w in self.words), default=0)
+
+    def practice_from(self, start_level: int) -> int:
+        """First level new words come from. A start above the list (e.g. "HSK 5+" on an HSK 1-4 list)
+        means every level is known, and new words are writing practice from the start of the list."""
+        return start_level if start_level <= self.max_level else 1
+
     def __len__(self) -> int:
         return len(self.words)
 
@@ -29,7 +38,8 @@ class Vocabulary:
         return self.by_word.get(word)
 
     def next_new(self, started: set[str], start_level: int) -> VocabWord | None:
-        """First word in study order, at or above start_level, not yet started."""
+        """First word in study order, at or above start_level (see practice_from), not yet started."""
+        start_level = self.practice_from(start_level)
         for w in self.words:
             if w.level >= start_level and w.word not in started:
                 return w
@@ -40,4 +50,5 @@ class Vocabulary:
         return [w for w in self.words if w.level < level]
 
     def count_new(self, started: set[str], start_level: int) -> int:
+        start_level = self.practice_from(start_level)
         return sum(1 for w in self.words if w.level >= start_level and w.word not in started)

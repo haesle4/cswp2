@@ -4,7 +4,7 @@ from dataclasses import replace
 
 import pytest
 
-from app.container import build_generator
+from app.container import build_generators
 from app.generator import LLMSentenceGenerator
 from app.sentence_bank import CorpusFirstGenerator, Entry, SentenceBank, contains_word
 from app.srs.models import VocabWord
@@ -83,12 +83,22 @@ def test_real_corpus_loads_and_matches():
     assert hits and all(contains_word(e.words, "认为") for e in hits)
 
 
-def test_container_switch():
-    base = {"llm": {"model": "x"}, "generation": {}}
-    assert isinstance(build_generator(base), LLMSentenceGenerator)
-    assert isinstance(build_generator({**base, "generation": {"sentence_source": "tatoeba_then_llm"}}), CorpusFirstGenerator)
-    with pytest.raises(ValueError):
-        build_generator({**base, "generation": {"sentence_source": "books"}})
+def test_container_builds_one_generator_per_source():
+    gens = build_generators({"llm": {"model": "x"}, "generation": {}})
+    assert isinstance(gens["qwen"], LLMSentenceGenerator)
+    assert isinstance(gens["tatoeba"], CorpusFirstGenerator) and gens["tatoeba"].fallback is gens["qwen"]
+
+
+def test_sentence_source_setting_picks_the_generator(env):
+    e = env()
+    writer = e.service.generator
+    e.service.generator = {"qwen": writer,
+                           "tatoeba": CorpusFirstGenerator(bank(("我。", "Me.", ["我", "。"])), fallback=writer)}
+    assert e.client.get("/next").json()["item"]["meta"]["generator"] == "tatoeba"   # the default
+    settings = {"new_per_day": 3, "start_level": 1, "sentence_source": "qwen"}
+    assert e.client.put("/settings", json=settings).json() == settings
+    assert e.client.get("/next").json()["item"]["meta"]["generator"] == "llm"
+    assert e.client.put("/settings", json={**settings, "sentence_source": "books"}).status_code == 422
 
 
 def test_prefers_sentences_whose_translation_mentions_the_meaning():

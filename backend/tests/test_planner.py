@@ -67,3 +67,39 @@ def test_again_card_counts_as_remaining_not_done(env):
     grade_next(e, 1)
     today = e.service.today()
     assert today.done == 0 and today.due_remaining == 1 and not today.finished
+
+
+def grade_extra(e, grade=3):
+    nxt = e.service.next(extra=True)
+    assert nxt.item is not None
+    e.service.review(nxt.item.id, grade)
+    return nxt.item
+
+
+def test_extra_practice_adds_a_new_word_after_three_reviews(env):
+    e = env(new_per_day=1)
+    grade_next(e, 3)                                  # today's one new word: 我
+    assert e.service.today().finished
+    items = [grade_extra(e) for _ in range(8)]
+    assert [i.meta["reason"] for i in items] == ["extra"] * 3 + ["extra_new"] + ["extra"] * 3 + ["extra_new"]
+    assert [i.target_words[0] for i in items if i.meta["reason"] == "extra_new"] == ["你", "是"]
+    assert all(i.targets[0].is_new for i in items if i.meta["reason"] == "extra_new")
+
+
+def test_extra_reviews_per_new_is_configurable(env):
+    e = env(new_per_day=1)
+    e.planner.extra_reviews_per_new = 0               # every extra card is a new word
+    grade_next(e, 3)
+    assert [grade_extra(e).meta["reason"] for _ in range(2)] == ["extra_new", "extra_new"]
+
+
+def test_tracker_counts_reviews_and_new_words(env):
+    e = env(new_per_day=1)
+    grade_next(e, 3)
+    for _ in range(8):
+        grade_extra(e)
+    t = e.service.today()
+    assert (t.reviews_today, t.new_today, t.reviews_total, t.words_seen) == (6, 3, 6, 3)
+    e.clock.advance(days=1)
+    t = e.service.today()
+    assert (t.reviews_today, t.new_today, t.reviews_total, t.words_seen) == (0, 0, 6, 3)

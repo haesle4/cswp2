@@ -11,14 +11,15 @@
     "think": false
   },
   "generation": {
-    "sentence_source": "tatoeba_then_llm",
     "script": "Simplified",
     "max_retries": 3,
     "recent_window": 10,
-    "min_known_words": 20,
-    "sentences_from_level": 2,
+    "min_known_words": 100,
+    "sentences_from_level": 1,
     "max_unseen_chars": 0,
     "vocab_scope": "level",
+    "vocab_prompt": "guideline",
+    "tatoeba_known_words_only": true,
     "naturalness": "rate",
     "naturalness_min_score": 4
   },
@@ -29,6 +30,7 @@
     "desired_retention": 0.9,
     "maximum_interval_days": 36500,
     "day_start_hour": 4,
+    "extra_reviews_per_new": 3,
     "w": null
   }
 }

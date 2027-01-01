@@ -25,15 +25,27 @@ struct SessionSettingsView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Start at HSK level")
                 Picker("Start at HSK level", selection: $editor.settings.startLevel) {
-                    ForEach(Array(StudySettings.levels), id: \.self) { Text("HSK \($0)").tag($0) }
+                    ForEach(Array(StudySettings.levels), id: \.self) { Text(StudySettings.levelName($0)).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                Text("New words come from HSK 3.0, most common first. Levels below the start are skipped.")
+                .accessibilityIdentifier("settings.startLevel")
+                Text(editor.settings.levelExplanation)
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Sentences from")
+                Picker("Sentences from", selection: $editor.settings.sentenceSource) {
+                    ForEach(SentenceSource.allCases) { Text($0.label).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("settings.sentenceSource")
+                Text(editor.settings.sentenceSource.explanation)
                     .font(.footnote).foregroundStyle(.secondary)
             }
 
             if let today {
-                Text("\(today.introduced) of \(today.vocabTotal) words started · reached HSK \(today.levelReached)")
+                Text("\(today.introduced) of \(today.vocabTotal) words started · reached \(StudySettings.levelName(today.levelReached))")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

@@ -16,7 +16,7 @@ from .errors import GenerationError
 from .llm.base import LLMClient, LLMError
 from .models import PracticeItem
 from .naturalness import NaturalnessStep
-from .srs.known import HAN, unknown_chars
+from .srs.known import HAN, KnownWords, unknown_chars
 from .srs.models import VocabWord
 from .variation.picker import VariationSpec
 
@@ -67,8 +67,33 @@ def known_block(words: list[str], allowed: set[str], max_listed: int) -> tuple[s
     """The learner's vocabulary for a prompt: the word list, or the characters when the list is too long."""
     words = list(dict.fromkeys(words))
     if len(words) <= max_listed:
-        return "KNOWN WORDS", "、".join(words)
-    return "KNOWN CHARACTERS", "".join(sorted(allowed))
+        return "KNOWN WORDS (use nothing else)", "、".join(words)
+    return "KNOWN CHARACTERS (use nothing else)", "".join(sorted(allowed))
+
+
+def levels(n: int) -> str:
+    return "HSK 1" if n == 1 else f"HSK 1-{n}"
+
+
+def guideline_block(known: KnownWords, max_listed: int) -> tuple[str, str]:
+    """The learner's vocabulary described as a guideline: the levels taken as known, then the words
+    they have started since (the most recent ones if the list is long)."""
+    started = known.practising[-max_listed:]
+    parts = []
+    if known.assumed_level >= 1:
+        parts.append(f"every {levels(known.assumed_level)} word")
+    if started:
+        parts.append(("plus these words they have started: " if parts else "these words they have started: ")
+                     + "、".join(started))
+    return "WORDS THE LEARNER KNOWS (a guideline: use mostly these)", (", ".join(parts) or "none yet") + "."
+
+
+STRICT_RULE = ("Build the sentence ONLY from the KNOWN WORDS in the request (you may reuse their individual characters), "
+               "plus Chinese punctuation (，。？！). Any other character makes the sentence unusable. "
+               "This rule matters more than every other instruction.$unseen_exception")
+GUIDELINE_RULE = ("Build the sentence from the WORDS THE LEARNER KNOWS in the request and the target word, plus Chinese "
+                  "punctuation (，。？！). This is a strong guideline, not an absolute rule: if a natural sentence really "
+                  "needs another very common word, you may use it, but never advanced or rare words.")
 
 
 def variety_block(spec: VariationSpec, use_pattern: bool = True) -> str:
@@ -116,9 +141,16 @@ class LLMSentenceGenerator:
             "unseen_rule": (f"(You may use at most {n} character{'s' if n > 1 else ''} not listed above, "
                             "only if it makes the sentence much more natural.)\n" if n else ""),
         }
-        values["known_label"], values["known"] = known_block([*known_words, target.word], allowed,
-                                                             self.MAX_LISTED_WORDS)
+        values["known_label"], values["known"] = self.vocabulary(target, allowed, known_words)
+        values["vocab_rule"] = Template(GUIDELINE_RULE if isinstance(known_words, KnownWords)
+                                        else STRICT_RULE).safe_substitute(values)
         return self.system_t.safe_substitute(values), self.user_t.safe_substitute(values)
+
+    def vocabulary(self, target: VocabWord, allowed: set[str], known_words: list[str]) -> tuple[str, str]:
+        """A KnownWords is described as a guideline; a plain word list is a strict limit."""
+        if isinstance(known_words, KnownWords):
+            return guideline_block(known_words, self.MAX_LISTED_WORDS)
+        return known_block([*known_words, target.word], allowed, self.MAX_LISTED_WORDS)
 
     def generate(self, target: VocabWord, spec: VariationSpec, allowed: set[str],
                  known_words: list[str]) -> PracticeItem:
@@ -157,7 +189,7 @@ class LLMSentenceGenerator:
     def _naturalness(self, out: dict, target: VocabWord, allowed: set[str],
                      known_words: list[str]) -> tuple[dict, str | None, dict]:
         """Runs the naturalness step on a rule-valid sentence. Returns (output, problem, meta)."""
-        known_label, known = known_block([*known_words, target.word], allowed, self.MAX_LISTED_WORDS)
+        known_label, known = self.vocabulary(target, allowed, known_words)
         verdict = self.naturalness.check(out["chinese"].strip(), out["english"].strip(), target.word,
                                          known_label, known)
         meta = {"naturalness_step": self.naturalness.name, "naturalness_score": verdict.score}

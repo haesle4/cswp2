@@ -42,8 +42,9 @@ def test_finished_day_returns_null_item_then_extra(env):
 
 def test_settings_roundtrip_and_validation(env):
     e = env()
-    assert e.client.get("/settings").json() == {"new_per_day": 3, "start_level": 1}
-    assert e.client.put("/settings", json={"new_per_day": 15, "start_level": 2}).json() == {"new_per_day": 15, "start_level": 2}
+    assert e.client.get("/settings").json() == {"new_per_day": 3, "start_level": 1, "sentence_source": "tatoeba"}
+    assert e.client.put("/settings", json={"new_per_day": 15, "start_level": 2}).json() == {
+        "new_per_day": 15, "start_level": 2, "sentence_source": "tatoeba"}   # older apps don't send the source
     assert e.client.get("/today").json()["new_per_day"] == 15
     assert e.client.put("/settings", json={"new_per_day": 0, "start_level": 1}).status_code == 422
 
@@ -99,7 +100,7 @@ def test_export_has_everything(env):
     e.client.get("/next")   # generated, not graded
     body = e.client.get("/export").json()
     assert body["format"] == "hanzi-practice-progress" and body["version"] == 1
-    assert body["settings"] == {"new_per_day": 3, "start_level": 1}
+    assert body["settings"] == {"new_per_day": 3, "start_level": 1, "sentence_source": "tatoeba"}
     assert [c["word"] for c in body["cards"]] == ["我"]
     assert body["cards"][0]["stability"] > 0 and body["cards"][0]["due"]
     assert [(r["word"], r["grade"]) for r in body["reviews"]] == [("我", 3)]

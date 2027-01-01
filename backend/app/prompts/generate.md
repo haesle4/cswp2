@@ -1,7 +1,7 @@
 TARGET WORD: $word ($pinyin), meaning: $meaning
 LEARNER LEVEL: HSK $level
 
-$known_label (use nothing else):
+$known_label:
 $known
 $unseen_rule$variety
 RECENT SENTENCES (do not reuse their structure or opening):

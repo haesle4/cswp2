@@ -44,6 +44,17 @@ final class DecodingTests: XCTestCase {
                              PageLayout.answerHeight(PracticeItem(english: item.english, chinese: item.chinese, targetWords: []), pageWidth: 834))
     }
 
+    func testRevealUnderlinesAndNamesTheTestedWord() throws {
+        let json = #"{"id":"a","english":"The car is white, very white.","chinese":"车白，很白。","targets":[{"word":"白","pinyin":"bái","meaning":"white; snowy; pure","level":2,"is_new":true}]}"#
+        let item = try JSONDecoder().decode(PracticeItem.self, from: json.data(using: .utf8)!)
+        let underlined = RevealText.answer(item).runs
+            .filter { $0.underlineStyle != nil }
+            .map { String(RevealText.answer(item)[$0.range].characters) }
+        XCTAssertEqual(underlined, ["白", "白"], "every occurrence, nothing else")
+        XCTAssertEqual(RevealText.caption(item, revealed: false, grade: nil), "New word · HSK 2", "hidden before the reveal")
+        XCTAssertEqual(RevealText.caption(item, revealed: true, grade: .good), "New word · HSK 2 · 白 bái · white · Good")
+    }
+
     func testProgressDecodes() throws {
         let json = #"{"levels":[{"level":1,"total":500,"started":120,"learned":30,"skipped":false},{"level":2,"total":772,"started":0,"learned":0,"skipped":false}],"learned_days":21}"#
         let p = try JSONDecoder().decode(StudyProgress.self, from: json.data(using: .utf8)!)
@@ -51,6 +62,32 @@ final class DecodingTests: XCTestCase {
         XCTAssertEqual(p.levels[0].startedFraction, 0.24, accuracy: 1e-9)
         XCTAssertEqual(p.levels[0].learnedFraction, 0.06, accuracy: 1e-9)
         XCTAssertEqual(p.levels[1].startedFraction, 0)
+    }
+
+    func testHSK5PlusIsTheLastLevel() {
+        XCTAssertEqual(StudySettings.levels.upperBound, 5)
+        XCTAssertEqual(StudySettings.levelName(5), "HSK 5+")
+        XCTAssertEqual(StudySettings.levelName(2), "HSK 2")
+        XCTAssertTrue(StudySettings(newPerDay: 3, startLevel: 5).levelExplanation.contains("All of HSK 1–4"))
+    }
+
+    func testTrackerCountsDecodeAndDefaultToZero() throws {
+        let base = #""done":3,"total":3,"due_remaining":0,"new_remaining":0,"new_per_day":3,"level_reached":1,"introduced":3,"vocab_total":3181,"finished":true"#
+        let old = try JSONDecoder().decode(DailyStats.self, from: Data("{\(base)}".utf8))   // a server from before the tracker
+        XCTAssertEqual([old.reviewsToday, old.newToday, old.reviewsTotal, old.wordsSeen], [0, 0, 0, 0])
+        let new = try JSONDecoder().decode(DailyStats.self, from: Data(
+            "{\(base),\"reviews_today\":1,\"new_today\":8,\"reviews_total\":1240,\"words_seen\":310}".utf8))
+        XCTAssertEqual(new.trackerToday, "Today 1 review · 8 new")
+        XCTAssertEqual(new.trackerAllTime, "All time 1,240 reviews · 310 words")
+    }
+
+    func testSentenceSourceRoundTripsAndDefaultsToTatoeba() throws {
+        let old = #"{"new_per_day":10,"start_level":2}"#   // a server from before the setting existed
+        XCTAssertEqual(try JSONDecoder().decode(StudySettings.self, from: old.data(using: .utf8)!).sentenceSource, .tatoeba)
+        let qwen = StudySettings(newPerDay: 5, startLevel: 1, sentenceSource: .qwen)
+        let json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(qwen)) as? [String: Any]
+        XCTAssertEqual(json?["sentence_source"] as? String, "qwen")
+        XCTAssertEqual(try JSONDecoder().decode(StudySettings.self, from: JSONEncoder().encode(qwen)), qwen)
     }
 
     @MainActor

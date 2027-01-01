@@ -25,3 +25,17 @@ def unknown_chars(sentence: str, allowed: set[str]) -> list[str]:
         if c not in allowed and c not in out:
             out.append(c)
     return out
+
+
+class KnownWords(list):
+    """The words a learner knows, in study order (so it works anywhere a word list does), plus how they
+    know them, so a prompt can describe the vocabulary instead of listing it:
+    every word of HSK 1..`assumed_level` (levels before the one they practise, taken as known)
+    and `practising`, the words they have started since."""
+
+    def __init__(self, assumed_level: int, assumed: Iterable[str], practising: Iterable[str]):
+        assumed = list(dict.fromkeys(assumed))
+        seen = set(assumed)
+        self.assumed_level = assumed_level
+        self.practising = [w for w in dict.fromkeys(practising) if w not in seen]
+        super().__init__(assumed + self.practising)

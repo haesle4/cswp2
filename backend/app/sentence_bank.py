@@ -19,7 +19,7 @@ from typing import Optional
 
 from .generator import SentenceGenerator
 from .models import PracticeItem
-from .srs.known import HAN
+from .srs.known import HAN, allowed_chars
 from .srs.models import VocabWord
 from .variation.picker import VariationSpec
 
@@ -96,8 +96,11 @@ class SentenceBank:
 
 class CorpusFirstGenerator:
     def __init__(self, bank: SentenceBank, fallback: SentenceGenerator, min_len: int = 4, max_len: int = 16,
-                 rng: Optional[random.Random] = None):
+                 rng: Optional[random.Random] = None, known_words_only: bool = False):
         self.bank = bank
+        # True: a sentence may only use characters from the learner's known words (plus the target),
+        # even where `allowed` (the LLM's safety net) is wider.
+        self.known_words_only = known_words_only
         self.fallback = fallback
         self.min_len, self.max_len = min_len, max_len   # preferred length in characters (shorter/longer only if nothing else)
         self.rng = rng or random.Random()
@@ -117,7 +120,8 @@ class CorpusFirstGenerator:
 
     def generate(self, target: VocabWord, spec: VariationSpec, allowed: set[str],
                  known_words: list[str]) -> PracticeItem:
-        e = self.pick(target, spec, allowed)
+        strict = allowed & allowed_chars(known_words, [target.word]) if self.known_words_only else allowed
+        e = self.pick(target, spec, strict)
         if e is None:
             item = self.fallback.generate(target, spec, allowed, known_words)
             item.meta["corpus"] = "no matching sentence"

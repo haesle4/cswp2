@@ -1,7 +1,7 @@
 """Application logic, independent of HTTP. Routes in main.py call this."""
 from dataclasses import asdict
 from datetime import datetime, timezone
-from typing import Callable
+from typing import Callable, Mapping
 
 from .errors import AlreadyGradedError, NotFoundError
 from .generator import SentenceGenerator, word_only_item
@@ -21,14 +21,15 @@ def utcnow() -> datetime:
 
 
 class PracticeService:
-    def __init__(self, planner: DailyPlanner, scheduler: Scheduler, generator: SentenceGenerator,
+    def __init__(self, planner: DailyPlanner, scheduler: Scheduler,
+                 generator: SentenceGenerator | Mapping[str, SentenceGenerator],
                  picker: VariationPicker, cards: CardStore, reviews: ReviewStore, items: ItemStore,
                  settings: SettingsStore, clock: Callable[[], datetime] = utcnow, recent_window: int = 10,
                  min_known_words: int = 20, sentences_from_level: int = 2,
-                 romanizer: Romanizer | None = None, vocab_scope: str = "started"):
+                 romanizer: Romanizer | None = None, vocab_scope: str = "started", vocab_prompt: str = "strict"):
         self.planner = planner
         self.scheduler = scheduler
-        self.generator = generator
+        self.generator = generator   # one generator, or one per StudySettings.sentence_source
         self.picker = picker
         self.cards = cards
         self.reviews = reviews
@@ -36,10 +37,18 @@ class PracticeService:
         self.settings = settings
         self.clock = clock
         self.recent_window = recent_window
-        self.min_known_words = min_known_words   # below this, sentences are near impossible: practice words
+        # Until the learner has seen this many words (started, or in a level below the start level),
+        # every prompt is the word itself: sentences need a vocabulary to be built from.
+        self.min_known_words = min_known_words
         self.sentences_from_level = sentences_from_level   # below this HSK level, every prompt is the word itself
         self.romanizer = romanizer   # None = no pinyin
         self.vocab_scope = vocab_scope   # "started", or "level": any word up to the level reached
+        if vocab_prompt not in ("strict", "guideline"):
+            raise ValueError(f"Unknown vocab_prompt {vocab_prompt!r}; use strict or guideline")
+        # "strict": the prompt lists the vocab_scope words and the sentence may use nothing else.
+        # "guideline": the prompt describes the learner's words (levels below the selected one + words
+        # started) as a guideline; vocab_scope's characters stay a hard safety net.
+        self.vocab_prompt = vocab_prompt
 
     def today(self) -> DailyStats:
         return self.planner.today(self.clock())
@@ -51,17 +60,19 @@ class PracticeService:
         if target is None:
             return NextResponse(item=None, today=today)
 
-        known = self.planner.known_words(self.vocab_scope, now)
+        known = self.planner.known_words(self.vocab_scope, now)   # the characters' safety net
+        seen = self.planner.known_vocab()                           # words started + levels below the start
         # The learner's level: the highest level started (or skipped), counting a new word about to be introduced.
         level = max(today.level_reached, target.vocab.level if target.is_new else 0)
         if level < self.sentences_from_level:
             item = word_only_item(target.vocab, f"still on HSK {level}; sentences start at HSK {self.sentences_from_level}")
-        elif len(known) < self.min_known_words:
-            item = word_only_item(target.vocab, f"fewer than {self.min_known_words} words known")
+        elif len(seen) < self.min_known_words:
+            item = word_only_item(target.vocab, f"fewer than {self.min_known_words} words seen")
         else:
             allowed = allowed_chars(known, [target.vocab.word])
             spec = self.picker.pick(today.level_reached, allowed, self.items.recent_items(self.recent_window))
-            item = self.generator.generate(target.vocab, spec, allowed, known)
+            words = seen if self.vocab_prompt == "guideline" else known
+            item = self._generator().generate(target.vocab, spec, allowed, words)
 
         if self.romanizer is not None:
             item.pinyin = self.romanizer.romanize(item.chinese)
@@ -71,6 +82,12 @@ class PracticeService:
         item.meta["reason"] = target.reason
         self.items.save_item(item)
         return NextResponse(item=item, today=today)
+
+    def _generator(self) -> SentenceGenerator:
+        """The generator for the learner's chosen sentence source."""
+        if isinstance(self.generator, Mapping):
+            return self.generator[self.settings.get_settings().sentence_source]
+        return self.generator
 
     def review(self, item_id: str, grade: int) -> ReviewResponse:
         found = self.items.get_item(item_id)

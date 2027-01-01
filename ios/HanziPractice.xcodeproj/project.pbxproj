@@ -36,6 +36,7 @@
 		DA46CA62453D4FC0207EBBCC /* DataBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAC7744DA1B55D6A30C4AF93 /* DataBackup.swift */; };
 		DCDAA438BA55E0A6090EB7D7 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09D515D6D84BFC81444FE56D /* APIClient.swift */; };
 		E09C82BE61190A842DD429B6 /* ServerAddressEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44E1698E8F4C6948243DF3CE /* ServerAddressEditor.swift */; };
+		E64FB8E51E9A5BC1D9F1A64E /* RevealText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8425C4B989EEB1659BE50824 /* RevealText.swift */; };
 		E81773E19836B7A74B0F780C /* TopToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8B77D411E1AD16D2D942717 /* TopToolbar.swift */; };
 		E82A1D45521F68528A8F5D20 /* ProgressLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C856179A2B3D3167D7DC33C /* ProgressLoader.swift */; };
 		E9698EFC10B6370CBC4E224E /* HanziPracticeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CA40D6360E4E435A569D5EE /* HanziPracticeApp.swift */; };
@@ -88,6 +89,7 @@
 		7B208F23921912E5BCBDCCF5 /* PracticeSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeSession.swift; sourceTree = "<group>"; };
 		7CA40D6360E4E435A569D5EE /* HanziPracticeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HanziPracticeApp.swift; sourceTree = "<group>"; };
 		81828ACF5267567C2D0EBB22 /* LiveBackendUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveBackendUITests.swift; sourceTree = "<group>"; };
+		8425C4B989EEB1659BE50824 /* RevealText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RevealText.swift; sourceTree = "<group>"; };
 		90D859840DE3AD689A5CC811 /* CanvasController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasController.swift; sourceTree = "<group>"; };
 		9301257F4CFD3ED90F82591E /* HanziPractice.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HanziPractice.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		94346294D2B0F82B77B00ACA /* HTTPPracticeAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPPracticeAPI.swift; sourceTree = "<group>"; };
@@ -197,6 +199,7 @@
 				99C56B898B0F2BBA88F60C2A /* NotebookView.swift */,
 				60628899DAB351DBC3CC9725 /* PracticeScreen.swift */,
 				FFFA5D905F45A9B8A26CDBBB /* ProgressPopover.swift */,
+				8425C4B989EEB1659BE50824 /* RevealText.swift */,
 				3F1DB5F9B4DD43DBE5266E6D /* SessionSettingsView.swift */,
 				F8B77D411E1AD16D2D942717 /* TopToolbar.swift */,
 			);
@@ -410,6 +413,7 @@
 				A719DE3D6BC3351C00B24951 /* PracticeSession.swift in Sources */,
 				E82A1D45521F68528A8F5D20 /* ProgressLoader.swift in Sources */,
 				2890A1CCBF801164CD9399FF /* ProgressPopover.swift in Sources */,
+				E64FB8E51E9A5BC1D9F1A64E /* RevealText.swift in Sources */,
 				E09C82BE61190A842DD429B6 /* ServerAddressEditor.swift in Sources */,
 				A079A1EB071A986A719B4B19 /* SessionSettingsView.swift in Sources */,
 				66B92F49CE9C0BB7D809DEEA /* Study.swift in Sources */,
