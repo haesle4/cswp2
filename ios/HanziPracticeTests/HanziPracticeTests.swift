@@ -114,8 +114,11 @@ final class PracticeSessionTests: XCTestCase {
         XCTAssertEqual(s.notebook.pages[0].entries[0].grade, .good)
 
         await s.submit()
-        await s.grade(.easy)   // last new word of the day (mock plan = 2)
-        guard case .doneForToday = s.phase else { return XCTFail("expected 'All done', got \(s.phase)") }
+        await s.grade(.easy)   // last new word of the day (mock plan = 2): carries straight on with extra practice
+        guard case .prompting(let extra) = s.phase else { return XCTFail("expected an extra question, got \(s.phase)") }
+        XCTAssertFalse(extra.isNewWord)
+        XCTAssertEqual(s.today?.finished, true)
+        XCTAssertEqual(s.activeEntry?.number, 3)
     }
 
     func testFailedGradeDoesNotMoveOn() async {
@@ -236,21 +239,19 @@ final class PracticeSessionTests: XCTestCase {
         XCTAssertTrue(relaunched.canGrade)
     }
 
-    func testDoneForTodayThenExtra() async {
+    func testAfterThePlanExtraPracticeFollowsWithNoStop() async {
         let s = session()
         for _ in 0..<2 {
             await s.generate(); await s.submit(); await s.grade(.easy)
         }
-        await s.generate()
-        guard case .doneForToday(let stats) = s.phase else { return XCTFail("expected done, got \(s.phase)") }
-        XCTAssertTrue(stats.finished)
-        XCTAssertEqual(s.notebook.pages[0].entries.count, 2, "'All done' is not a question")
-        guard case .below = s.pendingSlot else { return XCTFail("'All done' shows below the last answer") }
-
-        await s.generate()   // after "done", Generate asks for extra practice
-        guard case .prompting(let extra) = s.phase else { return XCTFail("expected extra item, got \(s.phase)") }
-        XCTAssertFalse(extra.isNewWord)
-        XCTAssertEqual(s.activeEntry?.number, 3)
+        for number in 3...4 {   // the plan is finished: every Generate is another extra question
+            await s.generate()
+            guard case .prompting(let extra) = s.phase else { return XCTFail("expected extra item, got \(s.phase)") }
+            XCTAssertFalse(extra.isNewWord)
+            XCTAssertEqual(s.activeEntry?.number, number)
+            await s.submit(); await s.grade(.good)
+        }
+        XCTAssertEqual(s.today?.finished, true)
     }
 
     func testCannotGradeBeforeReveal() async {

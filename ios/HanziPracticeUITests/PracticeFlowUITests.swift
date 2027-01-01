@@ -60,28 +60,28 @@ final class PracticeFlowUITests: XCTestCase {
         XCTAssertGreaterThan(app.staticTexts["prompt.number"].frame.minY, firstAnswerBottom)
         attach(app, name: "3-second-question")
 
-        // Finish the day (mock plan = 3 new words); grading the last one shows "All done".
+        // Finish the day (mock plan = 3 new words); grading the last one carries on with extra practice.
         app.buttons["Submit"].tap()
         app.buttons["Easy"].tap()
         XCTAssertTrue(app.buttons["Submit"].waitForEnabled(timeout: 5))
         XCTAssertEqual(app.staticTexts["prompt.number"].label, "3)")
         app.buttons["Submit"].tap()
         app.buttons["Easy"].tap()
-        XCTAssertTrue(app.staticTexts["prompt.done"].waitForExistence(timeout: 5))
-        attach(app, name: "4-done")
+        XCTAssertTrue(app.buttons["Submit"].waitForEnabled(timeout: 5))
+        XCTAssertEqual(app.staticTexts["prompt.number"].label, "4)")
+        XCTAssertTrue(app.staticTexts["prompt.caption"].label.hasPrefix("Review"), "an extra question, not a new word")
+        XCTAssertTrue(waitForLabel(progress, "Today 3 / 3"))
+        XCTAssertFalse(app.staticTexts["prompt.done"].exists, "no 'All done' message")
+        XCTAssertEqual(app.staticTexts["today.remaining"].label, "0 due · 0 new left", "no 'All done' under the counter either")
+        attach(app, name: "4-extra-practice")
 
-        // Page turning: the blank page after the last one, and back.
-        let onPageOne = indicator.label == "Page 1 of 1"
-        if onPageOne {
-            app.buttons["Next page"].tap()
-            XCTAssertTrue(waitForLabel(indicator, "New page"))
-            app.buttons["Previous page"].tap()
-        } else {
-            XCTAssertEqual(indicator.label, "New page", "a full page turns over")
-            app.buttons["Previous page"].tap()
-        }
-        XCTAssertTrue(waitForLabel(indicator, "Page 1 of 1"))
+        // Page 1 was full, so question 4 started page 2. Turn back to page 1 and forward again.
+        XCTAssertTrue(waitForLabel(indicator, "Page 2 of 2"), "a full page turns over")
+        app.buttons["Previous page"].tap()
+        XCTAssertTrue(waitForLabel(indicator, "Page 1 of 2"))
         XCTAssertTrue(app.staticTexts["q2.chinese"].exists)
+        app.buttons["Next page"].tap()
+        XCTAssertTrue(waitForLabel(indicator, "Page 2 of 2"))
 
         app.buttons["Session"].tap()
         XCTAssertTrue(app.staticTexts["Study plan"].waitForExistence(timeout: 5))
@@ -97,9 +97,13 @@ final class PracticeFlowUITests: XCTestCase {
         app.terminate()
         app.launchArguments = ["-mockAPI"]
         app.launch()
-        XCTAssertTrue(waitForLabel(app.staticTexts["page.indicator"], "Page 1 of 1"))
-        XCTAssertEqual(app.staticTexts["prompt.number"].label, "3)")
-        XCTAssertTrue(app.staticTexts["prompt.graded"].exists, "after relaunch the last grade shows again")
+        let pageIndicator = app.staticTexts["page.indicator"]
+        XCTAssertTrue(waitForLabel(pageIndicator, "Page 2 of 2"), "opens at the last page")
+        XCTAssertEqual(app.staticTexts["prompt.number"].label, "4)")
+        XCTAssertTrue(app.buttons["Submit"].waitForEnabled(timeout: 5), "the open question can still be answered")
+        app.buttons["Previous page"].tap()
+        XCTAssertTrue(waitForLabel(pageIndicator, "Page 1 of 2"))
+        XCTAssertTrue(app.staticTexts["q3.caption"].label.hasSuffix("Easy"), "grades are kept")
         XCTAssertTrue(app.staticTexts["q1.chinese"].exists)
         XCTAssertTrue(app.buttons["Clear page"].waitForEnabled(timeout: 5), "the page's writing was saved")
         attach(app, name: "6-after-relaunch")
